@@ -1,43 +1,64 @@
+
 "use client"
 
 import React from 'react'
-import { X, ShieldCheck, PlusCircle, Loader2 } from 'lucide-react'
+import { X, ShieldCheck, PlusCircle, Loader2, Sparkles, ArrowLeft, Check, Film } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useFirestore } from '@/firebase'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import { useToast } from '@/hooks/use-toast'
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
+import { cn } from '@/lib/utils'
 
 interface AdminModalProps {
   isOpen: boolean
   onClose: () => void
 }
 
+type AdminView = 'LOGIN' | 'QUICK_PUBLISH' | 'MANAGEMENT'
+
 export function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const db = useFirestore()
   const { toast } = useToast()
   
+  // Auth State
   const [email, setEmail] = React.useState('')
   const [password, setPassword] = React.useState('')
   const [isLoggedIn, setIsLoggedIn] = React.useState(false)
-  
+  const [currentView, setCurrentView] = React.useState<AdminView>('LOGIN')
+
+  // Form State
   const [title, setTitle] = React.useState('')
   const [posterUrl, setPosterUrl] = React.useState('')
   const [videoUrl, setVideoUrl] = React.useState('')
   const [quality, setQuality] = React.useState('4K')
+  
+  // Advanced Form State
+  const [industryTag, setIndustryTag] = React.useState('Hollywood')
+  const [watchOnlineUrl, setWatchOnlineUrl] = React.useState('')
+  const [downloadUrl, setDownloadUrl] = React.useState('')
+  const [releaseYear, setReleaseYear] = React.useState(new Date().getFullYear().toString())
+  const [language, setLanguage] = React.useState('Hindi')
+  const [synopsis, setSynopsis] = React.useState('')
+  const [selectedCategories, setSelectedCategories] = React.useState<string[]>([])
+  
   const [isPublishing, setIsPublishing] = React.useState(false)
+
+  const categories = ['Action', 'Horror', 'Anime', 'Sci-Fi', 'Bollywood', 'Hollywood', 'Web Series']
 
   if (!isOpen) return null
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
-    // Hardcoded credentials: dhirajdhakad405@gmail.com / 923688
+    // CRITICAL: Hardcoded credentials as requested
     if (email === 'dhirajdhakad405@gmail.com' && password === '923688') {
       setIsLoggedIn(true)
+      setCurrentView('QUICK_PUBLISH')
       toast({
         title: "Access Granted",
         description: "Welcome to the 4KMovies Control Center."
@@ -51,6 +72,12 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
     }
   }
 
+  const toggleCategory = (cat: string) => {
+    setSelectedCategories(prev => 
+      prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
+    )
+  }
+
   const handleAddMovie = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!db) return
@@ -59,8 +86,14 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
     const movieData = {
       title,
       posterUrl,
-      videoUrl,
+      videoUrl: videoUrl || watchOnlineUrl,
       quality,
+      industryTag: currentView === 'MANAGEMENT' ? industryTag : null,
+      downloadUrl: currentView === 'MANAGEMENT' ? downloadUrl : null,
+      releaseYear: currentView === 'MANAGEMENT' ? releaseYear : null,
+      language: currentView === 'MANAGEMENT' ? language : null,
+      synopsis: currentView === 'MANAGEMENT' ? synopsis : null,
+      categories: currentView === 'MANAGEMENT' ? selectedCategories : [],
       createdAt: serverTimestamp()
     }
 
@@ -70,9 +103,15 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
           title: "Cinema Published",
           description: `${title} is now available in the 4K library.`
         })
+        // Reset fields
         setTitle('')
         setPosterUrl('')
         setVideoUrl('')
+        setWatchOnlineUrl('')
+        setDownloadUrl('')
+        setSynopsis('')
+        setSelectedCategories([])
+        if (currentView === 'MANAGEMENT') setCurrentView('QUICK_PUBLISH')
       })
       .catch(async (err) => {
         const permissionError = new FirestorePermissionError({
@@ -88,17 +127,20 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-md animate-in fade-in duration-300">
-      <div className="relative w-full max-w-lg glass rounded-[2.5rem] border-primary/20 cyan-box-glow p-8 overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/90 backdrop-blur-xl animate-in fade-in duration-300 overflow-y-auto">
+      <div className={cn(
+        "relative w-full transition-all duration-500 glass border-primary/20 cyan-box-glow p-8 overflow-hidden",
+        currentView === 'MANAGEMENT' ? "max-w-3xl rounded-3xl" : "max-w-lg rounded-[2.5rem]"
+      )}>
         {/* Close Button */}
         <button 
           onClick={onClose}
-          className="absolute top-6 right-6 p-2 rounded-full hover:bg-white/10 transition-colors text-muted-foreground hover:text-white"
+          className="absolute top-6 right-6 p-2 rounded-full hover:bg-white/10 transition-colors text-muted-foreground hover:text-white z-10"
         >
           <X className="h-6 w-6" />
         </button>
 
-        {!isLoggedIn ? (
+        {currentView === 'LOGIN' && (
           <div className="space-y-6">
             <div className="text-center space-y-2">
               <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-2">
@@ -115,7 +157,7 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                   type="email"
                   value={email} 
                   onChange={(e) => setEmail(e.target.value)} 
-                  className="bg-background/50 border-white/5 h-12 rounded-2xl"
+                  className="bg-[#15171e] border-none h-12 rounded-xl"
                   placeholder="name@studio.com"
                   required
                 />
@@ -126,24 +168,26 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                   type="password" 
                   value={password} 
                   onChange={(e) => setPassword(e.target.value)} 
-                  className="bg-background/50 border-white/5 h-12 rounded-2xl"
+                  className="bg-[#15171e] border-none h-12 rounded-xl"
                   placeholder="••••••••"
                   required
                 />
               </div>
-              <Button type="submit" className="w-full h-14 font-black italic text-lg cyan-box-glow rounded-2xl">
+              <Button type="submit" className="w-full h-14 font-black italic text-lg cyan-box-glow rounded-xl bg-primary text-black hover:bg-primary/90">
                 UNLOCK TERMINAL
               </Button>
             </form>
           </div>
-        ) : (
+        )}
+
+        {currentView === 'QUICK_PUBLISH' && (
           <div className="space-y-6">
             <div className="text-center space-y-2">
               <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-2">
                 <PlusCircle className="text-primary h-6 w-6" />
               </div>
-              <h2 className="text-2xl font-black italic text-primary cyan-glow uppercase tracking-tighter">Publish Cinema</h2>
-              <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">Inject 4K Content</p>
+              <h2 className="text-2xl font-black italic text-primary cyan-glow uppercase tracking-tighter">PUBLISH CINEMA</h2>
+              <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">INJECT 4K CONTENT</p>
             </div>
 
             <form onSubmit={handleAddMovie} className="space-y-4">
@@ -153,7 +197,7 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                   value={title} 
                   onChange={(e) => setTitle(e.target.value)} 
                   placeholder="e.g. Deadpool & Wolverine" 
-                  className="bg-background/50 border-white/5 h-12 rounded-2xl"
+                  className="bg-[#15171e] border-none h-12 rounded-xl"
                   required
                 />
               </div>
@@ -162,10 +206,10 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 <div className="space-y-2">
                   <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Resolution</Label>
                   <Select value={quality} onValueChange={setQuality}>
-                    <SelectTrigger className="bg-background/50 border-white/5 h-12 rounded-2xl">
+                    <SelectTrigger className="bg-[#15171e] border-none h-12 rounded-xl">
                       <SelectValue placeholder="4K" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-[#15171e] border-primary/20">
                       <SelectItem value="4K">4K Ultra HD</SelectItem>
                       <SelectItem value="HD">1080p HD</SelectItem>
                       <SelectItem value="SD">Standard</SelectItem>
@@ -178,7 +222,7 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                     value={posterUrl} 
                     onChange={(e) => setPosterUrl(e.target.value)} 
                     placeholder="https://..." 
-                    className="bg-background/50 border-white/5 h-12 rounded-2xl"
+                    className="bg-[#15171e] border-none h-12 rounded-xl"
                     required
                   />
                 </div>
@@ -190,22 +234,197 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                   value={videoUrl} 
                   onChange={(e) => setVideoUrl(e.target.value)} 
                   placeholder="MP4 / HLS link" 
-                  className="bg-background/50 border-white/5 h-12 rounded-2xl"
+                  className="bg-[#15171e] border-none h-12 rounded-xl"
                 />
               </div>
 
-              <Button type="submit" className="w-full h-14 font-black italic text-xl cyan-box-glow rounded-2xl" disabled={isPublishing}>
+              <Button type="submit" className="w-full h-14 font-black italic text-xl cyan-box-glow rounded-xl bg-primary text-black hover:bg-primary/90" disabled={isPublishing}>
                 {isPublishing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
                 PUBLISH WORLDWIDE
               </Button>
               
-              <Button 
-                type="button" 
-                variant="ghost" 
-                onClick={() => setIsLoggedIn(false)}
-                className="w-full text-muted-foreground font-bold text-[10px] uppercase tracking-widest"
+              <div className="flex flex-col gap-2 mt-4">
+                <Button 
+                  type="button" 
+                  variant="ghost" 
+                  onClick={() => setCurrentView('MANAGEMENT')}
+                  className="w-full text-primary font-bold text-[10px] uppercase tracking-widest hover:bg-primary/10"
+                >
+                  Switch to Management Form
+                </Button>
+                <Button 
+                  type="button" 
+                  variant="ghost" 
+                  onClick={() => { setIsLoggedIn(false); setCurrentView('LOGIN'); }}
+                  className="w-full text-muted-foreground font-bold text-[10px] uppercase tracking-widest"
+                >
+                  Log Out
+                </Button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {currentView === 'MANAGEMENT' && (
+          <div className="space-y-8 animate-in slide-in-from-right-4 duration-500">
+            <div className="flex items-center gap-4">
+              <button 
+                onClick={() => setCurrentView('QUICK_PUBLISH')}
+                className="p-2 rounded-full hover:bg-white/10 transition-colors"
               >
-                Log Out
+                <ArrowLeft className="h-5 w-5 text-primary" />
+              </button>
+              <div>
+                <h2 className="text-2xl font-black italic text-primary cyan-glow uppercase tracking-tighter">Management</h2>
+                <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">Advanced Cinematic Control</p>
+              </div>
+            </div>
+
+            <form onSubmit={handleAddMovie} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Left Column */}
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1 flex items-center justify-between">
+                      Movie Title
+                      <Button size="icon" variant="ghost" className="h-6 w-6 text-primary hover:text-primary hover:bg-primary/10">
+                        <Sparkles className="h-3.5 w-3.5" />
+                      </Button>
+                    </Label>
+                    <Input 
+                      value={title} 
+                      onChange={(e) => setTitle(e.target.value)} 
+                      placeholder="Enter cinematic title" 
+                      className="bg-[#15171e] border-none h-12 rounded-xl"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Poster Image URL</Label>
+                    <Input 
+                      value={posterUrl} 
+                      onChange={(e) => setPosterUrl(e.target.value)} 
+                      placeholder="High-res URL" 
+                      className="bg-[#15171e] border-none h-12 rounded-xl"
+                      required
+                    />
+                    <p className="text-[9px] text-muted-foreground/50 italic ml-1">* Preferred aspect ratio 2:3</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Quality</Label>
+                      <Select value={quality} onValueChange={setQuality}>
+                        <SelectTrigger className="bg-[#15171e] border-none h-12 rounded-xl">
+                          <SelectValue placeholder="4K" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#15171e] border-primary/20">
+                          <SelectItem value="4K">4K Ultra HD</SelectItem>
+                          <SelectItem value="HD">1080p HD</SelectItem>
+                          <SelectItem value="SD">Standard</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Industry Tag</Label>
+                      <Select value={industryTag} onValueChange={setIndustryTag}>
+                        <SelectTrigger className="bg-[#15171e] border-none h-12 rounded-xl">
+                          <SelectValue placeholder="Hollywood" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#15171e] border-primary/20">
+                          <SelectItem value="Hollywood">Hollywood</SelectItem>
+                          <SelectItem value="Bollywood">Bollywood</SelectItem>
+                          <SelectItem value="South Indian">South Indian</SelectItem>
+                          <SelectItem value="Anime">Anime</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column */}
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Watch Online URL</Label>
+                    <Input 
+                      value={watchOnlineUrl} 
+                      onChange={(e) => setWatchOnlineUrl(e.target.value)} 
+                      placeholder="Stream endpoint" 
+                      className="bg-[#15171e] border-none h-12 rounded-xl"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Direct Download Link</Label>
+                    <Input 
+                      value={downloadUrl} 
+                      onChange={(e) => setDownloadUrl(e.target.value)} 
+                      placeholder="Download repository" 
+                      className="bg-[#15171e] border-none h-12 rounded-xl"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Release Year</Label>
+                      <Input 
+                        type="number"
+                        value={releaseYear} 
+                        onChange={(e) => setReleaseYear(e.target.value)} 
+                        className="bg-[#15171e] border-none h-12 rounded-xl"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Language</Label>
+                      <Input 
+                        value={language} 
+                        onChange={(e) => setLanguage(e.target.value)} 
+                        placeholder="e.g. Hindi"
+                        className="bg-[#15171e] border-none h-12 rounded-xl"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Categories Section */}
+              <div className="space-y-3">
+                <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Classification Categories</Label>
+                <div className="flex flex-wrap gap-2">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => toggleCategory(cat)}
+                      className={cn(
+                        "px-4 py-2 rounded-full text-[11px] font-bold transition-all border",
+                        selectedCategories.includes(cat)
+                          ? "bg-primary text-black border-primary cyan-box-glow"
+                          : "bg-[#15171e] text-muted-foreground border-white/5 hover:border-primary/30"
+                      )}
+                    >
+                      {cat}
+                      {selectedCategories.includes(cat) && <Check className="inline-block ml-1.5 h-3 w-3" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Plot Synopsis */}
+              <div className="space-y-2">
+                <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Plot Synopsis</Label>
+                <Textarea 
+                  value={synopsis}
+                  onChange={(e) => setSynopsis(e.target.value)}
+                  placeholder="Draft the cinematic narrative..."
+                  className="bg-[#15171e] border-none min-h-[120px] rounded-2xl resize-none p-4"
+                />
+              </div>
+
+              <Button type="submit" className="w-full h-16 font-black italic text-xl cyan-box-glow rounded-2xl bg-primary text-black hover:bg-primary/90 mt-4" disabled={isPublishing}>
+                {isPublishing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Film className="mr-2 h-5 w-5" />}
+                INITIALIZE WORLDWIDE RELEASE
               </Button>
             </form>
           </div>
