@@ -3,6 +3,7 @@
 import React from 'react'
 import { X, ChevronRight, Film, Globe, PlayCircle, Tv, Zap, Ghost } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { SponsoredAd } from '@/components/monetization/SponsoredAd'
 
 interface AppSidebarProps {
   isOpen: boolean
@@ -40,7 +41,7 @@ export function AppSidebar({ isOpen, onClose, onSelectCategory }: AppSidebarProp
       >
         <div className="p-6 flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between mb-10">
+          <div className="flex items-center justify-between mb-8">
             <span className="text-xl font-black italic text-primary cyan-glow tracking-tighter uppercase">Menu</span>
             <button 
               onClick={onClose}
@@ -50,8 +51,13 @@ export function AppSidebar({ isOpen, onClose, onSelectCategory }: AppSidebarProp
             </button>
           </div>
 
+          {/* Ad Banner */}
+          <div className="mb-6">
+            <SponsoredAd />
+          </div>
+
           {/* Navigation */}
-          <nav className="flex flex-col gap-2">
+          <nav className="flex flex-col gap-2 overflow-y-auto no-scrollbar">
             {categories.map((item) => (
               <button
                 key={item.label}
