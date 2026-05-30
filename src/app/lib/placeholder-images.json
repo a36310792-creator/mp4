@@ -1,0 +1,47 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-deadpool",
+      "description": "Deadpool and Wolverine movie poster",
+      "imageUrl": "https://picsum.photos/seed/deadpool/800/1200",
+      "imageHint": "deadpool movie"
+    },
+    {
+      "id": "movie-1",
+      "description": "Action thriller poster",
+      "imageUrl": "https://picsum.photos/seed/action1/600/900",
+      "imageHint": "action movie"
+    },
+    {
+      "id": "movie-2",
+      "description": "Sci-fi space odyssey poster",
+      "imageUrl": "https://picsum.photos/seed/scifi1/600/900",
+      "imageHint": "sci-fi movie"
+    },
+    {
+      "id": "movie-3",
+      "description": "Horror mystery poster",
+      "imageUrl": "https://picsum.photos/seed/horror1/600/900",
+      "imageHint": "horror movie"
+    },
+    {
+      "id": "movie-4",
+      "description": "Animated family movie poster",
+      "imageUrl": "https://picsum.photos/seed/anime1/600/900",
+      "imageHint": "anime movie"
+    },
+    {
+      "id": "movie-5",
+      "description": "Bollywood drama poster",
+      "imageUrl": "https://picsum.photos/seed/bollywood1/600/900",
+      "imageHint": "bollywood drama"
+    },
+    {
+      "id": "movie-6",
+      "description": "High-tech cyberpunk poster",
+      "imageUrl": "https://picsum.photos/seed/cyber1/600/900",
+      "imageHint": "cyberpunk movie"
+    }
+  ]
+}
