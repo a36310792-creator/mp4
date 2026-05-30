@@ -160,7 +160,10 @@ export function AdminModal({ isOpen, onClose, movies, onMovieAdded, onMovieDelet
     setSelectedCategories(movie.categories || [])
     
     // Scroll form into view
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    const formElement = document.getElementById('management-form');
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: 'smooth' });
+    }
   }
 
   const handleDelete = (movieId: string, movieTitle: string) => {
@@ -329,7 +332,7 @@ export function AdminModal({ isOpen, onClose, movies, onMovieAdded, onMovieDelet
               </div>
             </div>
 
-            <form onSubmit={handleAddMovie} className="space-y-8">
+            <form id="management-form" onSubmit={handleAddMovie} className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <div className="space-y-2">
@@ -476,7 +479,7 @@ export function AdminModal({ isOpen, onClose, movies, onMovieAdded, onMovieDelet
               <div className="flex gap-4">
                 <Button type="submit" className="flex-1 h-16 font-black italic text-xl cyan-box-glow rounded-2xl bg-primary text-black hover:bg-primary/90" disabled={isPublishing}>
                   {isPublishing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Film className="mr-2 h-5 w-5" />}
-                  {editingMovieId ? 'UPDATE MOVIE' : 'INITIALIZE WORLDWIDE RELEASE'}
+                  {editingMovieId ? 'UPDATE RELEASE' : 'INITIALIZE WORLDWIDE RELEASE'}
                 </Button>
                 {editingMovieId && (
                   <Button type="button" onClick={resetForm} variant="outline" className="h-16 px-6 rounded-2xl border-white/10 text-muted-foreground hover:text-white">
