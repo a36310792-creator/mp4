@@ -5,47 +5,26 @@
 
 @layer base {
   :root {
-    --background: 180 18% 5%;
-    --foreground: 180 10% 98%;
-    --card: 180 15% 8%;
-    --card-foreground: 180 10% 98%;
-    --popover: 180 15% 8%;
-    --popover-foreground: 180 10% 98%;
-    --primary: 183 100% 50%;
-    --primary-foreground: 180 10% 5%;
-    --secondary: 180 10% 12%;
-    --secondary-foreground: 180 10% 98%;
-    --muted: 180 10% 15%;
-    --muted-foreground: 180 5% 65%;
-    --accent: 162 100% 50%;
-    --accent-foreground: 180 10% 5%;
+    --background: 220 20% 5%;
+    --foreground: 0 0% 100%;
+    --card: 220 20% 8%;
+    --card-foreground: 0 0% 100%;
+    --popover: 220 20% 8%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 187 100% 50%;
+    --primary-foreground: 220 20% 5%;
+    --secondary: 220 15% 12%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 10% 15%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 187 100% 50%;
+    --accent-foreground: 220 20% 5%;
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 180 10% 98%;
-    --border: 180 10% 15%;
-    --input: 180 10% 15%;
-    --ring: 183 100% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 15% 15%;
+    --input: 220 15% 15%;
+    --ring: 187 100% 50%;
     --radius: 1rem;
-  }
-  .dark {
-    --background: 180 18% 5%;
-    --foreground: 180 10% 98%;
-    --card: 180 15% 8%;
-    --card-foreground: 180 10% 98%;
-    --popover: 180 15% 8%;
-    --popover-foreground: 180 10% 98%;
-    --primary: 183 100% 50%;
-    --primary-foreground: 180 10% 5%;
-    --secondary: 180 10% 12%;
-    --secondary-foreground: 180 10% 98%;
-    --muted: 180 10% 15%;
-    --muted-foreground: 180 5% 65%;
-    --accent: 162 100% 50%;
-    --accent-foreground: 180 10% 5%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 180 10% 98%;
-    --border: 180 10% 15%;
-    --input: 180 10% 15%;
-    --ring: 183 100% 50%;
   }
 }
 
@@ -62,15 +41,15 @@
 }
 
 .glass {
-  @apply bg-background/80 backdrop-blur-md border border-white/10;
+  @apply bg-background/80 backdrop-blur-md border border-white/5;
 }
 
 .cyan-glow {
-  text-shadow: 0 0 10px rgba(0, 242, 255, 0.4);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
 }
 
 .cyan-box-glow {
-  box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.15);
 }
 
 ::-webkit-scrollbar {
@@ -82,4 +61,12 @@
 }
 ::-webkit-scrollbar-thumb {
   @apply bg-muted rounded-full;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

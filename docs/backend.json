@@ -1,0 +1,48 @@
+
+{
+  "entities": {
+    "Movie": {
+      "title": "Movie",
+      "description": "Metadata for a movie available for streaming.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the movie."
+        },
+        "posterUrl": {
+          "type": "string",
+          "description": "URL to the movie poster image."
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "URL to the video stream."
+        },
+        "quality": {
+          "type": "string",
+          "description": "The quality of the stream (e.g., 4K, HD).",
+          "enum": ["4K", "HD", "SD"]
+        },
+        "genre": {
+          "type": "string",
+          "description": "Primary genre of the movie."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the movie was added."
+        }
+      },
+      "required": ["title", "posterUrl", "quality"]
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "/movies/{movieId}": {
+      "schema": "Movie",
+      "description": "Collection of movies available on the platform."
+    }
+  }
+}
