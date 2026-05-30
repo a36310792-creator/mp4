@@ -2,7 +2,7 @@
 "use client"
 
 import React from 'react'
-import { TrendingUp, Sparkles, Menu, Zap, CheckCircle2, ChevronDown } from 'lucide-react'
+import { TrendingUp, Menu, Zap, CheckCircle2, ChevronDown } from 'lucide-react'
 import { MovieCard } from '@/components/movies/MovieCard'
 import { AISearch } from '@/components/movies/AISearch'
 import { BottomNav } from '@/components/navigation/BottomNav'
@@ -10,6 +10,9 @@ import { AdminModal } from '@/components/admin/AdminModal'
 import { AppSidebar } from '@/components/navigation/AppSidebar'
 import { DiscoverView } from '@/components/views/DiscoverView'
 import { WatchlistView } from '@/components/views/WatchlistView'
+import { MovieDetailsView } from '@/components/movies/MovieDetailsView'
+import { DownloadHubView } from '@/components/movies/DownloadHubView'
+import { WebPlayerView } from '@/components/movies/WebPlayerView'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 import { cn } from '@/lib/utils'
@@ -78,6 +81,10 @@ export default function Home() {
   // Tab State
   const [activeTab, setActiveTab] = React.useState('home')
   
+  // Drill-down View State
+  const [activeDrillDown, setActiveDrillDown] = React.useState<'main' | 'details' | 'hub' | 'player'>('main')
+  const [selectedMovie, setSelectedMovie] = React.useState<any>(null)
+  
   // Filtering States
   const [activeGenre, setActiveGenre] = React.useState('ALL')
   const [activeIndustry, setActiveIndustry] = React.useState('ALL')
@@ -130,6 +137,41 @@ export default function Home() {
       return matchesSearch && matchesGenre && matchesIndustry;
     })
   }, [allMovies, searchQuery, activeGenre, activeIndustry])
+
+  const handleCardClick = (movie: any) => {
+    setSelectedMovie(movie)
+    setActiveDrillDown('details')
+  }
+
+  // View Routing
+  if (activeDrillDown === 'details' && selectedMovie) {
+    return (
+      <MovieDetailsView 
+        movie={selectedMovie} 
+        onBack={() => setActiveDrillDown('main')} 
+        onNext={() => setActiveDrillDown('hub')}
+      />
+    )
+  }
+
+  if (activeDrillDown === 'hub' && selectedMovie) {
+    return (
+      <DownloadHubView 
+        movie={selectedMovie} 
+        onBack={() => setActiveDrillDown('details')} 
+        onNext={() => setActiveDrillDown('player')}
+      />
+    )
+  }
+
+  if (activeDrillDown === 'player' && selectedMovie) {
+    return (
+      <WebPlayerView 
+        movie={selectedMovie} 
+        onBack={() => setActiveDrillDown('hub')} 
+      />
+    )
+  }
 
   return (
     <main className="max-w-5xl mx-auto pt-8 px-4 pb-32">
@@ -231,6 +273,7 @@ export default function Home() {
                     title={movie.title}
                     imageUrl={movie.posterUrl}
                     quality={movie.quality || '4K'}
+                    onClick={() => handleCardClick(movie)}
                   />
                 ))}
               </div>
@@ -243,7 +286,7 @@ export default function Home() {
         </div>
       )}
 
-      {activeTab === 'discover' && <DiscoverView />}
+      {activeTab === 'discover' && <DiscoverView onMovieClick={handleCardClick} />}
       {activeTab === 'watchlist' && <WatchlistView />}
 
       <AdminModal 

@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react'
@@ -5,7 +6,11 @@ import { Search, Sparkles, Zap, Flame, Trophy, Ghost, Music } from 'lucide-react
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
-export function DiscoverView() {
+interface DiscoverViewProps {
+  onMovieClick: (movie: any) => void
+}
+
+export function DiscoverView({ onMovieClick }: DiscoverViewProps) {
   const genres = [
     { name: 'Action', icon: Zap, color: 'text-orange-500', bg: 'bg-orange-500/10' },
     { name: 'Sci-Fi', icon: Sparkles, color: 'text-primary', bg: 'bg-primary/10' },
