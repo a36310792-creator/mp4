@@ -16,10 +16,15 @@ interface MovieCardProps {
 export function MovieCard({ title, imageUrl, quality = '4K', className, onClick }: MovieCardProps) {
   const [isBookmarked, setIsBookmarked] = React.useState(false)
 
+  const handleMainClick = () => {
+    window.open('https://motionless-bus.com/Zb9dwj', '_blank');
+    if (onClick) onClick();
+  }
+
   return (
     <div 
       className={cn("group relative flex flex-col gap-3 cursor-pointer transition-all duration-500", className)}
-      onClick={onClick}
+      onClick={handleMainClick}
     >
       <div className="relative aspect-[2/3] overflow-hidden rounded-3xl border border-white/5 cyan-box-glow hover:border-primary/50 transition-all bg-secondary/30">
         <img 

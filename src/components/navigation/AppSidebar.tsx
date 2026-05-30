@@ -3,6 +3,7 @@
 import React from 'react'
 import { X, ChevronRight, Film, Globe, PlayCircle, Tv, Zap, Ghost } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { SponsoredAd } from '@/components/monetization/SponsoredAd'
 
 interface AppSidebarProps {
   isOpen: boolean
@@ -49,6 +50,8 @@ export function AppSidebar({ isOpen, onClose, onSelectCategory }: AppSidebarProp
               <X className="h-6 w-6" />
             </button>
           </div>
+
+          <SponsoredAd />
 
           {/* Navigation */}
           <nav className="flex flex-col gap-2 overflow-y-auto no-scrollbar">

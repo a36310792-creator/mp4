@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { ArrowLeft, Maximize, Volume2, Settings, Loader2 } from 'lucide-react'
+import { SponsoredAd } from '@/components/monetization/SponsoredAd'
 
 export function WebPlayerView({ movie, onBack }: WebPlayerViewProps) {
   const [isLoading, setIsLoading] = React.useState(true);
@@ -26,6 +27,9 @@ export function WebPlayerView({ movie, onBack }: WebPlayerViewProps) {
       </header>
 
       <div className="flex-1 flex flex-col items-center justify-start bg-[#0b0d10] pt-24 pb-32 px-4 gap-8">
+        <SponsoredAd />
+        <SponsoredAd />
+
         <div className="relative w-full max-w-5xl aspect-video bg-black rounded-3xl border border-white/5 cyan-box-glow overflow-hidden group shrink-0">
           {isLoading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0b0d10] z-20">
@@ -52,6 +56,10 @@ export function WebPlayerView({ movie, onBack }: WebPlayerViewProps) {
             </div>
           </div>
         </div>
+
+        <SponsoredAd />
+        <SponsoredAd />
+        <SponsoredAd />
       </div>
 
       <footer className="fixed bottom-0 left-0 right-0 p-8 text-center bg-[#0b0d10] border-t border-white/5 z-10">

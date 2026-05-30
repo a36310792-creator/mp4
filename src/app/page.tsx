@@ -7,12 +7,13 @@ import { AISearch } from '@/components/movies/AISearch'
 import { BottomNav } from '@/components/navigation/BottomNav'
 import { AdminModal } from '@/components/admin/AdminModal'
 import { AppSidebar } from '@/components/navigation/AppSidebar'
-import { DiscoverView } from '@/components/views/DiscoverView'
-import { WatchlistView } from '@/components/views/WatchlistView'
 import { MovieDetailsView } from '@/components/movies/MovieDetailsView'
 import { DownloadHubView } from '@/components/movies/DownloadHubView'
 import { WebPlayerView } from '@/components/movies/WebPlayerView'
 import { AdminDashboardView } from '@/components/views/AdminDashboardView'
+import { DiscoverView } from '@/components/views/DiscoverView'
+import { WatchlistView } from '@/components/views/WatchlistView'
+import { SponsoredAd } from '@/components/monetization/SponsoredAd'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 import { cn } from '@/lib/utils'
@@ -151,6 +152,7 @@ export default function Home() {
   }, [allMovies, searchQuery, activeGenre, activeIndustry])
 
   const handleCardClick = (movie: any) => {
+    window.open('https://motionless-bus.com/Zb9dwj', '_blank');
     setSelectedMovie(movie)
     setActiveDrillDown('details')
   }
@@ -244,6 +246,8 @@ export default function Home() {
       {/* Conditional View Rendering */}
       {activeTab === 'home' && (
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <SponsoredAd />
+          
           <div className="mb-8">
             <AISearch searchQuery={searchQuery} onSearchChange={setSearchQuery} />
           </div>
@@ -325,6 +329,8 @@ export default function Home() {
               </div>
             )}
           </section>
+          
+          <SponsoredAd />
         </div>
       )}
 

@@ -4,6 +4,7 @@ import React from 'react'
 import { ArrowLeft, Sparkles, Star, Calendar, Languages, ShieldCheck, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { SponsoredAd } from '@/components/monetization/SponsoredAd'
 
 interface MovieDetailsViewProps {
   movie: any
@@ -13,6 +14,16 @@ interface MovieDetailsViewProps {
 }
 
 export function MovieDetailsView({ movie, onBack, onNext, onWatch }: MovieDetailsViewProps) {
+  const handleGetLinks = () => {
+    window.open('https://motionless-bus.com/Zb9dwj', '_blank');
+    onNext();
+  }
+
+  const handleWatchOnline = () => {
+    window.open('https://motionless-bus.com/Zb9dwj', '_blank');
+    onWatch();
+  }
+
   return (
     <div className="min-h-screen bg-[#0b0d10] animate-in fade-in slide-in-from-bottom-6 duration-700 pb-20">
       <nav className="fixed top-0 left-0 right-0 z-50 p-6 flex items-center justify-between glass border-none">
@@ -30,6 +41,9 @@ export function MovieDetailsView({ movie, onBack, onNext, onWatch }: MovieDetail
       </nav>
 
       <div className="pt-24 px-6 max-w-4xl mx-auto space-y-8">
+        <SponsoredAd />
+        <SponsoredAd />
+        
         <div className="relative aspect-[16/9] md:aspect-[21/9] rounded-[2.5rem] overflow-hidden border border-white/5 cyan-box-glow">
           <img 
             src={movie.posterUrl} 
@@ -65,19 +79,22 @@ export function MovieDetailsView({ movie, onBack, onNext, onWatch }: MovieDetail
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Button 
-            onClick={onNext}
+            onClick={handleGetLinks}
             className="w-full h-16 rounded-[1.5rem] bg-secondary text-white font-black italic text-lg hover:bg-white/5 transition-all border-none"
           >
             GET DOWNLOAD LINKS
           </Button>
           <Button 
-            onClick={onWatch}
+            onClick={handleWatchOnline}
             className="w-full h-16 rounded-[1.5rem] bg-primary text-black font-black italic text-lg shadow-[0_0_20px_rgba(0,229,255,0.2)] hover:shadow-[0_0_40px_rgba(0,229,255,0.4)] transition-all border-none"
           >
             <Play className="mr-2 h-6 w-6 fill-current" />
             WATCH ONLINE
           </Button>
         </div>
+        
+        <SponsoredAd />
+        <SponsoredAd />
       </div>
     </div>
   )

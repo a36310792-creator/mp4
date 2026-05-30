@@ -3,7 +3,7 @@
 import React from 'react'
 import { ExternalLink } from 'lucide-react'
 
-const AD_URL = "https://www.effectivecpmnetwork.com/wfuss39v?key=3a7661ff64367185f7512707ef7a9732"
+const AD_URL = "https://motionless-bus.com/Zb9dwj"
 
 export function SponsoredAd() {
   const handleClick = () => {

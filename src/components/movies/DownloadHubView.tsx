@@ -3,6 +3,7 @@
 import React from 'react'
 import { ArrowLeft, Download, Play, Zap, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SponsoredAd } from '@/components/monetization/SponsoredAd'
 
 interface DownloadHubViewProps {
   movie: any
@@ -11,6 +12,15 @@ interface DownloadHubViewProps {
 }
 
 export function DownloadHubView({ movie, onBack, onNext }: DownloadHubViewProps) {
+  const handleDownloadClick = (e: React.MouseEvent) => {
+    window.open('https://motionless-bus.com/Zb9dwj', '_blank');
+  }
+
+  const handleStreamClick = () => {
+    window.open('https://motionless-bus.com/Zb9dwj', '_blank');
+    onNext();
+  }
+
   return (
     <div className="min-h-screen bg-[#0b0d10] flex flex-col items-center p-6 animate-in fade-in zoom-in-95 duration-500 overflow-y-auto pb-24">
       <button 
@@ -22,6 +32,9 @@ export function DownloadHubView({ movie, onBack, onNext }: DownloadHubViewProps)
       </button>
 
       <div className="max-w-md w-full text-center space-y-8 mt-20">
+        <SponsoredAd />
+        <SponsoredAd />
+
         <div className="space-y-2">
           <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto border border-primary/20 cyan-box-glow mb-6">
             <Zap className="h-10 w-10 text-primary fill-primary animate-pulse" />
@@ -33,6 +46,7 @@ export function DownloadHubView({ movie, onBack, onNext }: DownloadHubViewProps)
         <div className="grid gap-4">
           <Button 
             asChild
+            onClick={handleDownloadClick}
             className="w-full h-24 rounded-[2rem] bg-primary text-black font-black italic text-xl shadow-[0_0_40px_rgba(0,229,255,0.4)] hover:shadow-[0_0_60px_rgba(0,229,255,0.6)] transition-all border-none group"
           >
             <a href={movie.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center justify-center">
@@ -45,7 +59,7 @@ export function DownloadHubView({ movie, onBack, onNext }: DownloadHubViewProps)
           </Button>
 
           <Button 
-            onClick={onNext}
+            onClick={handleStreamClick}
             variant="outline"
             className="w-full h-16 rounded-[1.5rem] border-primary/30 text-primary font-black italic text-lg hover:bg-primary/5 transition-all flex items-center justify-center gap-3"
           >
@@ -61,6 +75,10 @@ export function DownloadHubView({ movie, onBack, onNext }: DownloadHubViewProps)
             <p className="text-[9px] text-muted-foreground leading-relaxed uppercase">Direct links are scanned for safety. Use high-speed servers for 4K content to avoid buffering.</p>
           </div>
         </div>
+        
+        <SponsoredAd />
+        <SponsoredAd />
+        <SponsoredAd />
       </div>
     </div>
   )
