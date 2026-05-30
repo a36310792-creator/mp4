@@ -1,7 +1,8 @@
+
 "use client"
 
 import React from 'react'
-import { TrendingUp, Sparkles, Menu } from 'lucide-react'
+import { TrendingUp, Sparkles, Menu, Zap, CheckCircle2, ChevronDown } from 'lucide-react'
 import { MovieCard } from '@/components/movies/MovieCard'
 import { AISearch } from '@/components/movies/AISearch'
 import { BottomNav } from '@/components/navigation/BottomNav'
@@ -9,6 +10,7 @@ import { AdminModal } from '@/components/admin/AdminModal'
 import { AppSidebar } from '@/components/navigation/AppSidebar'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
+import { cn } from '@/lib/utils'
 
 export default function Home() {
   const db = useFirestore()
@@ -59,8 +61,63 @@ export default function Home() {
       </header>
 
       {/* Semantic AI Search */}
-      <div className="mb-12">
+      <div className="mb-8">
         <AISearch searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      </div>
+
+      {/* Sponsored Banner */}
+      <div className="flex flex-col items-center gap-2 mb-10 px-4">
+        <span className="text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-black italic">SPONSORED PREMIUM CONTENT</span>
+        <div className="w-full max-w-xl bg-secondary/30 rounded-2xl p-5 flex items-center gap-5 border border-white/5 cyan-box-glow backdrop-blur-md">
+          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+            <Zap className="h-6 w-6 text-primary fill-primary animate-pulse" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-white font-black italic text-lg tracking-tight uppercase leading-none">UNLOCK HIGH SPEED SERVER</span>
+            <div className="flex items-center gap-1.5">
+              <CheckCircle2 className="h-3 w-3 text-[#28a745] fill-[#28a745]" />
+              <span className="text-[#28a745] text-[10px] font-black uppercase tracking-widest italic">VERIFIED SECURE LINK</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Categories */}
+      <div className="space-y-4 mb-12">
+        {/* Row 1 */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
+          {['ALL', 'ACTION', 'HORROR', 'ANIME', 'SCI-FI'].map((cat, i) => (
+            <button
+              key={cat}
+              className={cn(
+                "px-6 py-2.5 rounded-full text-[11px] font-black italic tracking-wider transition-all uppercase whitespace-nowrap",
+                i === 0 
+                  ? "bg-primary text-black cyan-box-glow" 
+                  : "bg-secondary/50 text-muted-foreground hover:text-white border border-transparent hover:border-white/10"
+              )}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {/* Row 2 */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
+          {['ALL', 'BOLLYWOOD', 'HOLLYWOOD', 'YEAR: ALL'].map((cat, i) => (
+            <button
+              key={cat}
+              className={cn(
+                "px-6 py-2.5 rounded-full text-[11px] font-black italic tracking-wider transition-all uppercase border whitespace-nowrap flex items-center gap-2",
+                i === 0 
+                  ? "bg-secondary/30 text-primary border-primary cyan-box-glow" 
+                  : "bg-secondary/50 text-muted-foreground border-transparent hover:border-white/10 hover:text-white"
+              )}
+            >
+              {cat}
+              {cat.includes('YEAR') && <ChevronDown className="h-3 w-3" />}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Movie Grid */}
