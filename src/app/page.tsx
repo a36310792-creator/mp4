@@ -5,11 +5,13 @@ import { TrendingUp, Sparkles } from 'lucide-react'
 import { MovieCard } from '@/components/movies/MovieCard'
 import { AISearch } from '@/components/movies/AISearch'
 import { BottomNav } from '@/components/navigation/BottomNav'
+import { AdminModal } from '@/components/admin/AdminModal'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 
 export default function Home() {
   const db = useFirestore()
+  const [isAdminModalOpen, setIsAdminModalOpen] = React.useState(false)
   
   const moviesQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -67,13 +69,19 @@ export default function Home() {
           <div className="py-20 text-center glass rounded-3xl border-dashed border-white/10">
             <Sparkles className="h-10 w-10 text-primary/20 mx-auto mb-4" />
             <p className="text-muted-foreground font-medium italic">The cinematic library is currently empty.</p>
-            <p className="text-xs text-muted-foreground/60 mt-2">Publish movies from the admin dashboard.</p>
+            <p className="text-xs text-muted-foreground/60 mt-2">Open Settings to publish movies.</p>
           </div>
         )}
       </section>
 
+      {/* Admin Modal */}
+      <AdminModal 
+        isOpen={isAdminModalOpen} 
+        onClose={() => setIsAdminModalOpen(false)} 
+      />
+
       {/* Mobile Navigation */}
-      <BottomNav />
+      <BottomNav onSettingsClick={() => setIsAdminModalOpen(true)} />
     </main>
   )
 }
