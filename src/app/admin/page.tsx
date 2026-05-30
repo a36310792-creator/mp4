@@ -1,8 +1,7 @@
 "use client"
 
 import React from 'react'
-import { useAuth, useFirestore, useUser } from '@/firebase'
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { useFirestore } from '@/firebase'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,42 +9,39 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useToast } from '@/hooks/use-toast'
-import { Loader2, LogOut, PlusCircle, LayoutDashboard } from 'lucide-react'
+import { Loader2, LogOut, PlusCircle, LayoutDashboard, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
 
 export default function AdminPage() {
-  const { user, loading: userLoading } = useUser()
-  const auth = useAuth()
   const db = useFirestore()
   const { toast } = useToast()
 
-  const [email, setEmail] = React.useState('')
+  const [id, setId] = React.useState('')
   const [password, setPassword] = React.useState('')
-  const [isLoggingIn, setIsLoggingIn] = React.useState(false)
+  const [isLoggedIn, setIsLoggedIn] = React.useState(false)
 
   const [title, setTitle] = React.useState('')
   const [posterUrl, setPosterUrl] = React.useState('')
   const [videoUrl, setVideoUrl] = React.useState('')
   const [quality, setQuality] = React.useState('4K')
-  const [genre, setGenre] = React.useState('ACTION')
   const [isPublishing, setIsPublishing] = React.useState(false)
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!auth) return
-    setIsLoggingIn(true)
-    try {
-      await signInWithEmailAndPassword(auth, email, password)
-    } catch (error: any) {
+    if (id === 'admin' && password === '123456') {
+      setIsLoggedIn(true)
+      toast({
+        title: "Access Granted",
+        description: "Welcome back, Administrator."
+      })
+    } else {
       toast({
         variant: "destructive",
-        title: "Login Failed",
-        description: error.message
+        title: "Access Denied",
+        description: "Invalid credentials. Please try again."
       })
-    } finally {
-      setIsLoggingIn(false)
     }
   }
 
@@ -59,13 +55,12 @@ export default function AdminPage() {
       posterUrl,
       videoUrl,
       quality,
-      genre,
       createdAt: serverTimestamp()
     })
     .then(() => {
       toast({
-        title: "Success",
-        description: "Movie published successfully!"
+        title: "Cinema Published",
+        description: `${title} is now live in the library.`
       })
       setTitle('')
       setPosterUrl('')
@@ -75,7 +70,7 @@ export default function AdminPage() {
       const permissionError = new FirestorePermissionError({
         path: 'movies',
         operation: 'create',
-        requestResourceData: { title, posterUrl, videoUrl, quality, genre }
+        requestResourceData: { title, posterUrl, videoUrl, quality }
       });
       errorEmitter.emit('permission-error', permissionError);
     })
@@ -84,49 +79,42 @@ export default function AdminPage() {
     })
   }
 
-  if (userLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    )
-  }
-
-  if (!user) {
+  if (!isLoggedIn) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 bg-background">
-        <Card className="w-full max-w-md bg-secondary/50 border-white/10 cyan-box-glow">
+        <Card className="w-full max-w-md bg-secondary/30 border-primary/20 cyan-box-glow backdrop-blur-xl">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-black italic text-primary cyan-glow">ADMIN LOGIN</CardTitle>
-            <CardDescription>Enter credentials to access movie studio</CardDescription>
+            <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+              <ShieldCheck className="text-primary h-6 w-6" />
+            </div>
+            <CardTitle className="text-2xl font-black italic text-primary cyan-glow uppercase tracking-tighter">Admin Access</CardTitle>
+            <CardDescription className="text-muted-foreground/60 uppercase text-[10px] font-bold tracking-widest">Secured Studio Terminal</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
+                <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Admin ID</Label>
                 <Input 
-                  id="email" 
-                  type="email" 
-                  value={email} 
-                  onChange={(e) => setEmail(e.target.value)} 
-                  className="bg-background border-white/10"
+                  value={id} 
+                  onChange={(e) => setId(e.target.value)} 
+                  className="bg-background/50 border-white/5 h-12"
+                  placeholder="Enter ID"
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Access Code</Label>
                 <Input 
-                  id="password" 
                   type="password" 
                   value={password} 
                   onChange={(e) => setPassword(e.target.value)} 
-                  className="bg-background border-white/10"
+                  className="bg-background/50 border-white/5 h-12"
+                  placeholder="Enter Password"
                   required
                 />
               </div>
-              <Button type="submit" className="w-full font-black italic" disabled={isLoggingIn}>
-                {isLoggingIn ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                ACCESS DASHBOARD
+              <Button type="submit" className="w-full h-12 font-black italic text-lg cyan-box-glow">
+                OPEN DASHBOARD
               </Button>
             </form>
           </CardContent>
@@ -136,46 +124,46 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen p-6 max-w-2xl mx-auto">
-      <div className="flex items-center justify-between mb-8">
+    <div className="min-h-screen p-6 max-w-2xl mx-auto pb-24">
+      <div className="flex items-center justify-between mb-10">
         <Link href="/">
-          <Button variant="ghost" className="text-primary hover:text-primary/80">
+          <Button variant="ghost" className="text-primary hover:text-primary/80 uppercase font-black italic">
             <LayoutDashboard className="mr-2 h-4 w-4" />
-            VIEW SITE
+            View Site
           </Button>
         </Link>
-        <Button variant="destructive" size="sm" onClick={() => auth && signOut(auth)}>
+        <Button variant="destructive" size="sm" onClick={() => setIsLoggedIn(false)} className="uppercase font-black italic">
           <LogOut className="mr-2 h-4 w-4" />
-          LOGOUT
+          Logout
         </Button>
       </div>
 
-      <Card className="bg-secondary/50 border-white/10 cyan-box-glow">
+      <Card className="bg-secondary/30 border-primary/10 cyan-box-glow backdrop-blur-xl">
         <CardHeader>
-          <CardTitle className="text-2xl font-black italic text-primary flex items-center gap-2">
+          <CardTitle className="text-2xl font-black italic text-primary flex items-center gap-3 tracking-tighter uppercase">
             <PlusCircle className="h-6 w-6" />
-            PUBLISH NEW MOVIE
+            Publish Cinema
           </CardTitle>
-          <CardDescription>Add cinematic content to the dynamic library</CardDescription>
+          <CardDescription className="uppercase text-[10px] font-bold tracking-widest text-muted-foreground/60">Inject new content into the 4K library</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleAddMovie} className="space-y-6">
             <div className="space-y-2">
-              <Label>Movie Title</Label>
+              <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Production Title</Label>
               <Input 
                 value={title} 
                 onChange={(e) => setTitle(e.target.value)} 
-                placeholder="e.g. Deadpool & Wolverine" 
-                className="bg-background border-white/10"
+                placeholder="e.g. Deadpool & Wolverine (2024)" 
+                className="bg-background/50 border-white/5 h-12"
                 required
               />
             </div>
             
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Quality</Label>
+                <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Stream Quality</Label>
                 <Select value={quality} onValueChange={setQuality}>
-                  <SelectTrigger className="bg-background border-white/10">
+                  <SelectTrigger className="bg-background/50 border-white/5 h-12">
                     <SelectValue placeholder="Quality" />
                   </SelectTrigger>
                   <SelectContent>
@@ -186,46 +174,30 @@ export default function AdminPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Genre</Label>
-                <Select value={genre} onValueChange={setGenre}>
-                  <SelectTrigger className="bg-background border-white/10">
-                    <SelectValue placeholder="Genre" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ACTION">Action</SelectItem>
-                    <SelectItem value="HORROR">Horror</SelectItem>
-                    <SelectItem value="ANIME">Anime</SelectItem>
-                    <SelectItem value="SCI-FI">Sci-Fi</SelectItem>
-                    <SelectItem value="DRAMA">Drama</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Poster Source URL</Label>
+                <Input 
+                  value={posterUrl} 
+                  onChange={(e) => setPosterUrl(e.target.value)} 
+                  placeholder="https://..." 
+                  className="bg-background/50 border-white/5 h-12"
+                  required
+                />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Poster Image URL</Label>
-              <Input 
-                value={posterUrl} 
-                onChange={(e) => setPosterUrl(e.target.value)} 
-                placeholder="https://images.unsplash.com/..." 
-                className="bg-background border-white/10"
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label>Video Stream URL</Label>
+              <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Direct Stream URL</Label>
               <Input 
                 value={videoUrl} 
                 onChange={(e) => setVideoUrl(e.target.value)} 
-                placeholder="Direct MP4 or Stream link" 
-                className="bg-background border-white/10"
+                placeholder="MP4 or HLS Stream link" 
+                className="bg-background/50 border-white/5 h-12"
               />
             </div>
 
-            <Button type="submit" className="w-full h-12 font-black italic text-lg cyan-box-glow" disabled={isPublishing}>
-              {isPublishing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              PUBLISH CINEMA
+            <Button type="submit" className="w-full h-14 font-black italic text-xl cyan-box-glow" disabled={isPublishing}>
+              {isPublishing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
+              PUBLISH WORLDWIDE
             </Button>
           </form>
         </CardContent>

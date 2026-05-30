@@ -1,18 +1,15 @@
 "use client"
 
 import React from 'react'
-import { TrendingUp, Bolt, Search, Sparkles } from 'lucide-react'
+import { TrendingUp, Sparkles, Search } from 'lucide-react'
 import { HeroHub } from '@/components/movies/HeroHub'
 import { MovieCard } from '@/components/movies/MovieCard'
-import { CategoryPills } from '@/components/movies/CategoryPills'
 import { AISearch } from '@/components/movies/AISearch'
 import { BottomNav } from '@/components/navigation/BottomNav'
-import { MovieCuration } from '@/components/movies/MovieCuration'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 
 export default function Home() {
-  const [activeGenre, setActiveGenre] = React.useState('ALL')
   const db = useFirestore()
   
   const moviesQuery = useMemoFirebase(() => {
@@ -22,75 +19,61 @@ export default function Home() {
 
   const { data: movies, loading } = useCollection(moviesQuery)
 
-  const genres = ['ALL', 'ACTION', 'HORROR', 'ANIME', 'SCI-FI', 'DRAMA']
-
-  const filteredMovies = movies?.filter(m => activeGenre === 'ALL' || (m as any).genre?.toUpperCase() === activeGenre) || []
-
   return (
-    <main className="max-w-4xl mx-auto pt-6 px-0 pb-32">
+    <main className="max-w-5xl mx-auto pt-8 px-4 pb-32">
       {/* Header */}
-      <header className="px-6 mb-8 flex justify-between items-center">
-        <div className="flex flex-col">
-          <h1 className="text-2xl font-black font-headline tracking-tighter italic text-white cyan-glow uppercase">
-            4KMovies
-          </h1>
-        </div>
-        <div className="bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 flex items-center gap-2 text-[11px] font-bold text-primary italic">
-          <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          STREAMING PRO
+      <header className="mb-10 flex justify-between items-center">
+        <h1 className="text-3xl font-black font-headline tracking-tighter italic text-white cyan-glow uppercase">
+          4KMovies
+        </h1>
+        <div className="bg-primary/10 border border-primary/20 rounded-full px-4 py-2 flex items-center gap-2 text-[10px] font-bold text-primary italic uppercase tracking-wider">
+          <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+          Streaming Pro
         </div>
       </header>
 
-      {/* AI Semantic Search */}
-      <AISearch />
-
-      {/* Hero Featured */}
+      {/* Hero Banner */}
       <HeroHub />
 
-      {/* Filters */}
-      <CategoryPills 
-        categories={genres} 
-        activeCategory={activeGenre} 
-        onCategoryChange={setActiveGenre}
-        className="mb-6"
-      />
+      {/* Semantic AI Search */}
+      <div className="mb-12">
+        <AISearch />
+      </div>
 
-      {/* Trending Content */}
-      <section className="px-4 mb-10">
-        <div className="flex items-center gap-2 mb-6">
+      {/* Movie Grid */}
+      <section className="mb-12">
+        <div className="flex items-center gap-2 mb-8">
           <TrendingUp className="h-5 w-5 text-primary" />
-          <h2 className="text-lg font-black font-headline tracking-tight uppercase italic">Dynamic Library</h2>
+          <h2 className="text-xl font-black font-headline tracking-tight uppercase italic">Dynamic Library</h2>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-pulse">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="aspect-[2/3] bg-secondary rounded-2xl" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+            {[1, 2, 3, 4, 5].map(i => (
+              <div key={i} className="aspect-[2/3] bg-secondary/50 rounded-2xl animate-pulse" />
             ))}
           </div>
-        ) : filteredMovies.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {filteredMovies.map((movie: any) => (
+        ) : movies && movies.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+            {movies.map((movie: any) => (
               <MovieCard 
                 key={movie.id}
                 title={movie.title}
                 imageUrl={movie.posterUrl}
-                quality={movie.quality as any}
-                isPro={true}
+                quality={movie.quality || '4K'}
               />
             ))}
           </div>
         ) : (
-          <div className="py-12 text-center text-muted-foreground">
-            <p>No movies found. Add some in the Admin panel!</p>
+          <div className="py-20 text-center glass rounded-3xl border-dashed border-white/10">
+            <Sparkles className="h-10 w-10 text-primary/20 mx-auto mb-4" />
+            <p className="text-muted-foreground font-medium italic">The cinematic library is currently empty.</p>
+            <p className="text-xs text-muted-foreground/60 mt-2">Publish movies from the admin dashboard.</p>
           </div>
         )}
       </section>
 
-      {/* AI Curation */}
-      <MovieCuration />
-
-      {/* Navigation */}
+      {/* Mobile Navigation */}
       <BottomNav />
     </main>
   )
