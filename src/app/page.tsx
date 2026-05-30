@@ -8,7 +8,6 @@ import { AISearch } from '@/components/movies/AISearch'
 import { BottomNav } from '@/components/navigation/BottomNav'
 import { AdminModal } from '@/components/admin/AdminModal'
 import { AppSidebar } from '@/components/navigation/AppSidebar'
-import { MovieDetailsView } from '@/components/movies/MovieDetailsView'
 import { DiscoverView } from '@/components/views/DiscoverView'
 import { WatchlistView } from '@/components/views/WatchlistView'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
@@ -76,10 +75,8 @@ export default function Home() {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState('')
   
-  // Tab/View State
+  // Tab State
   const [activeTab, setActiveTab] = React.useState('home')
-  const [activeView, setActiveView] = React.useState('home')
-  const [selectedMovie, setSelectedMovie] = React.useState<any>(null)
   
   // Filtering States
   const [activeGenre, setActiveGenre] = React.useState('ALL')
@@ -119,8 +116,6 @@ export default function Home() {
 
   const allMovies = React.useMemo(() => {
     const firestoreList = firestoreMovies || []
-    // Combine local persistent state with any new firestore data
-    // Use movie title or ID as key to prevent duplicates if they sync
     const combined = [...firestoreList, ...movies]
     const unique = Array.from(new Map(combined.map(item => [item.title, item])).values())
     return unique
@@ -135,21 +130,6 @@ export default function Home() {
       return matchesSearch && matchesGenre && matchesIndustry;
     })
   }, [allMovies, searchQuery, activeGenre, activeIndustry])
-
-  const handleMovieClick = (movie: any) => {
-    setSelectedMovie(movie)
-    setActiveView('movie-details')
-  }
-
-  const handleBackToHome = () => {
-    setSelectedMovie(null)
-    setActiveView('home')
-  }
-
-  // View Resolver
-  if (activeView === 'movie-details' && selectedMovie) {
-    return <MovieDetailsView movie={selectedMovie} onBack={handleBackToHome} />
-  }
 
   return (
     <main className="max-w-5xl mx-auto pt-8 px-4 pb-32">
@@ -251,7 +231,6 @@ export default function Home() {
                     title={movie.title}
                     imageUrl={movie.posterUrl}
                     quality={movie.quality || '4K'}
-                    onClick={() => handleMovieClick(movie)}
                   />
                 ))}
               </div>
