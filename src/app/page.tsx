@@ -12,6 +12,7 @@ import { collection, query, orderBy } from 'firebase/firestore'
 export default function Home() {
   const db = useFirestore()
   const [isAdminModalOpen, setIsAdminModalOpen] = React.useState(false)
+  const [searchQuery, setSearchQuery] = React.useState('')
   
   const moviesQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -19,6 +20,13 @@ export default function Home() {
   }, [db])
 
   const { data: movies, loading } = useCollection(moviesQuery)
+
+  const filteredMovies = React.useMemo(() => {
+    if (!movies) return []
+    return movies.filter((movie: any) => 
+      movie.title.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+  }, [movies, searchQuery])
 
   return (
     <main className="max-w-5xl mx-auto pt-8 px-4 pb-32">
@@ -38,7 +46,7 @@ export default function Home() {
 
       {/* Semantic AI Search */}
       <div className="mb-12">
-        <AISearch />
+        <AISearch searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       </div>
 
       {/* Movie Grid */}
@@ -55,16 +63,22 @@ export default function Home() {
             ))}
           </div>
         ) : movies && movies.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-            {movies.map((movie: any) => (
-              <MovieCard 
-                key={movie.id}
-                title={movie.title}
-                imageUrl={movie.posterUrl}
-                quality={movie.quality || '4K'}
-              />
-            ))}
-          </div>
+          filteredMovies.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+              {filteredMovies.map((movie: any) => (
+                <MovieCard 
+                  key={movie.id}
+                  title={movie.title}
+                  imageUrl={movie.posterUrl}
+                  quality={movie.quality || '4K'}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="py-20 text-center glass rounded-3xl border-dashed border-white/10">
+              <p className="text-muted-foreground font-medium italic">No movies found matching your search.</p>
+            </div>
+          )
         ) : (
           <div className="py-20 text-center glass rounded-3xl border-dashed border-white/10">
             <Sparkles className="h-10 w-10 text-primary/20 mx-auto mb-4" />

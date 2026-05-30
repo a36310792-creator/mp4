@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react'
@@ -7,18 +6,22 @@ import { Input } from '@/components/ui/input'
 import { semanticMovieSearch, SemanticMovieSearchOutput } from '@/ai/flows/semantic-movie-search'
 import { Badge } from '@/components/ui/badge'
 
-export function AISearch() {
-  const [query, setQuery] = React.useState('')
+interface AISearchProps {
+  searchQuery: string;
+  onSearchChange: (val: string) => void;
+}
+
+export function AISearch({ searchQuery, onSearchChange }: AISearchProps) {
   const [isSearching, setIsSearching] = React.useState(false)
   const [results, setResults] = React.useState<SemanticMovieSearchOutput | null>(null)
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!query.trim()) return
+    if (!searchQuery.trim()) return
     
     setIsSearching(true)
     try {
-      const output = await semanticMovieSearch(query)
+      const output = await semanticMovieSearch(searchQuery)
       setResults(output)
     } catch (error) {
       console.error(error)
@@ -34,16 +37,16 @@ export function AISearch() {
           <Search className="h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
         </div>
         <Input 
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          value={searchQuery}
+          onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search movies, mood, or 'gritty 90s sci-fi'..." 
           className="w-full bg-secondary/80 backdrop-blur-sm border-white/5 rounded-full pl-12 pr-12 h-14 text-sm focus:border-primary/50 cyan-box-glow transition-all"
         />
         <div className="absolute inset-y-0 right-4 flex items-center gap-2">
           {isSearching ? (
             <Loader2 className="h-5 w-5 text-primary animate-spin" />
-          ) : query ? (
-            <button type="button" onClick={() => { setQuery(''); setResults(null); }} className="text-muted-foreground hover:text-white">
+          ) : searchQuery ? (
+            <button type="button" onClick={() => { onSearchChange(''); setResults(null); }} className="text-muted-foreground hover:text-white">
               <X className="h-5 w-5" />
             </button>
           ) : (
