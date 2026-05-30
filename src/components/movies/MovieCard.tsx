@@ -1,7 +1,6 @@
 "use client"
 
 import React from 'react'
-import Image from 'next/image'
 import { Bookmark, Zap, Play } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
@@ -23,13 +22,11 @@ export function MovieCard({ title, imageUrl, quality = '4K', className, onClick 
       onClick={onClick}
     >
       <div className="relative aspect-[2/3] overflow-hidden rounded-3xl border border-white/5 cyan-box-glow hover:border-primary/50 transition-all bg-secondary/30">
-        <Image 
+        <img 
           src={imageUrl} 
           alt={title}
-          fill
-          className="object-cover transition-transform duration-700 group-hover:scale-110"
-          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
-          unoptimized={imageUrl.startsWith('http')}
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          className="transition-transform duration-700 group-hover:scale-110"
         />
         
         {/* Quality Badge */}

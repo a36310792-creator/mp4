@@ -89,7 +89,7 @@ export default function Home() {
     return query(collection(db, 'movies'), orderBy('createdAt', 'desc'))
   }, [db])
 
-  const { data: firestoreMovies, loading } = useCollection(moviesQuery)
+  const { data: firestoreMovies } = useCollection(moviesQuery)
 
   const allMovies = React.useMemo(() => {
     const list = firestoreMovies || []
@@ -213,13 +213,7 @@ export default function Home() {
               <h2 className="text-xl font-black font-headline tracking-tight uppercase italic">Dynamic Library</h2>
             </div>
 
-            {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-                {[1, 2, 3, 4, 5].map(i => (
-                  <div key={i} className="aspect-[2/3] bg-secondary/50 rounded-2xl animate-pulse" />
-                ))}
-              </div>
-            ) : filteredMovies.length > 0 ? (
+            {filteredMovies.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
                 {filteredMovies.map((movie: any) => (
                   <MovieCard 
