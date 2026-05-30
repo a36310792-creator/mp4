@@ -28,7 +28,7 @@ const DUMMY_MOVIES = [
     synopsis: 'A weary Wolverine finds himself recovering from his injuries when he comes across a loudmouth Deadpool who has traveled back in time to heal his best friend.',
     categories: ['Action', 'Comedy', 'Sci-Fi'],
     industryTag: 'Hollywood',
-    videoUrl: 'https://example.com/stream/deadpool',
+    videoUrl: 'https://www.youtube.com/embed/73_1biulkYk',
     downloadUrl: 'https://example.com/download/deadpool'
   },
   {
@@ -41,7 +41,7 @@ const DUMMY_MOVIES = [
     synopsis: 'With the price on his head ever increasing, John Wick uncovers a path to defeating The High Table.',
     categories: ['Action', 'Thriller'],
     industryTag: 'Hollywood',
-    videoUrl: 'https://example.com/stream/johnwick',
+    videoUrl: 'https://www.youtube.com/embed/qEVUrk44GE0',
     downloadUrl: 'https://example.com/download/johnwick'
   },
   {
@@ -54,7 +54,7 @@ const DUMMY_MOVIES = [
     synopsis: 'Jake Sully lives with his newfound family formed on the extrasolar moon Pandora. Once a familiar threat returns to finish what was previously started.',
     categories: ['Sci-Fi', 'Action', 'Adventure'],
     industryTag: 'Hollywood',
-    videoUrl: 'https://example.com/stream/avatar',
+    videoUrl: 'https://www.youtube.com/embed/d9MyW72ELq0',
     downloadUrl: 'https://example.com/download/avatar'
   },
   {
@@ -67,7 +67,7 @@ const DUMMY_MOVIES = [
     synopsis: 'A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.',
     categories: ['Sci-Fi', 'Thriller', 'Action'],
     industryTag: 'Hollywood',
-    videoUrl: 'https://example.com/stream/inception',
+    videoUrl: 'https://www.youtube.com/embed/YoHD9XEInc0',
     downloadUrl: 'https://example.com/download/inception'
   }
 ]
@@ -150,6 +150,7 @@ export default function Home() {
         movie={selectedMovie} 
         onBack={() => setActiveDrillDown('main')} 
         onNext={() => setActiveDrillDown('hub')}
+        onWatch={() => setActiveDrillDown('player')}
       />
     )
   }
@@ -168,7 +169,7 @@ export default function Home() {
     return (
       <WebPlayerView 
         movie={selectedMovie} 
-        onBack={() => setActiveDrillDown('hub')} 
+        onBack={() => setActiveDrillDown('details')} 
       />
     )
   }
