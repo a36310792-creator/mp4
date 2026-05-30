@@ -23,8 +23,8 @@ const DUMMY_MOVIES = [
     language: 'Hindi',
     synopsis: 'A weary Wolverine finds himself recovering from his injuries when he comes across a loudmouth Deadpool who has traveled back in time to heal his best friend.',
     categories: ['Action', 'Comedy', 'Sci-Fi'],
-    videoUrl: '#',
-    downloadUrl: '#'
+    videoUrl: 'https://example.com/stream/deadpool',
+    downloadUrl: 'https://example.com/download/deadpool'
   },
   {
     id: 'trial-2',
@@ -35,8 +35,8 @@ const DUMMY_MOVIES = [
     language: 'English',
     synopsis: 'With the price on his head ever increasing, John Wick uncovers a path to defeating The High Table.',
     categories: ['Action', 'Thriller'],
-    videoUrl: '#',
-    downloadUrl: '#'
+    videoUrl: 'https://example.com/stream/johnwick',
+    downloadUrl: 'https://example.com/download/johnwick'
   },
   {
     id: 'trial-3',
@@ -47,8 +47,8 @@ const DUMMY_MOVIES = [
     language: 'English',
     synopsis: 'Jake Sully lives with his newfound family formed on the extrasolar moon Pandora. Once a familiar threat returns to finish what was previously started.',
     categories: ['Sci-Fi', 'Action', 'Adventure'],
-    videoUrl: '#',
-    downloadUrl: '#'
+    videoUrl: 'https://example.com/stream/avatar',
+    downloadUrl: 'https://example.com/download/avatar'
   },
   {
     id: 'trial-4',
@@ -59,8 +59,8 @@ const DUMMY_MOVIES = [
     language: 'English',
     synopsis: 'A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.',
     categories: ['Sci-Fi', 'Thriller', 'Action'],
-    videoUrl: '#',
-    downloadUrl: '#'
+    videoUrl: 'https://example.com/stream/inception',
+    downloadUrl: 'https://example.com/download/inception'
   }
 ]
 
@@ -69,7 +69,10 @@ export default function Home() {
   const [isAdminModalOpen, setIsAdminModalOpen] = React.useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState('')
+  
+  // State for Movie Details navigation
   const [selectedMovie, setSelectedMovie] = React.useState<any>(null)
+  const [activeView, setActiveView] = React.useState<string>('home')
   
   const moviesQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -80,7 +83,6 @@ export default function Home() {
 
   const allMovies = React.useMemo(() => {
     const list = firestoreMovies || []
-    // Combine Firestore movies with dummy movies, prioritizing Firestore ones
     return [...list, ...DUMMY_MOVIES]
   }, [firestoreMovies])
 
@@ -90,11 +92,24 @@ export default function Home() {
     )
   }, [allMovies, searchQuery])
 
-  if (selectedMovie) {
+  // Handle Card Click
+  const handleMovieClick = (movie: any) => {
+    setSelectedMovie(movie)
+    setActiveView('movie-details')
+  }
+
+  // Handle Back from Details
+  const handleBackToHome = () => {
+    setSelectedMovie(null)
+    setActiveView('home')
+  }
+
+  // Render Movie Details View if active
+  if (activeView === 'movie-details' && selectedMovie) {
     return (
       <MovieDetailsView 
         movie={selectedMovie} 
-        onBack={() => setSelectedMovie(null)} 
+        onBack={handleBackToHome} 
       />
     )
   }
@@ -199,7 +214,7 @@ export default function Home() {
                 title={movie.title}
                 imageUrl={movie.posterUrl}
                 quality={movie.quality || '4K'}
-                onClick={() => setSelectedMovie(movie)}
+                onClick={() => handleMovieClick(movie)}
               />
             ))}
           </div>

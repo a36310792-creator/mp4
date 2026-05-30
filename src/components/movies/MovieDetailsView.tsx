@@ -1,8 +1,8 @@
+
 "use client"
 
 import React from 'react'
-import Image from 'next/image'
-import { ArrowLeft, Download, Play, Zap, Calendar, Star, Languages } from 'lucide-react'
+import { ArrowLeft, Download, Play, Star, Calendar, Languages } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 
@@ -31,14 +31,12 @@ export function MovieDetailsView({ movie, onBack }: MovieDetailsViewProps) {
 
       <div className="pt-24 pb-32">
         {/* Hero Poster Section */}
-        <div className="relative w-full aspect-[2/3] md:aspect-[16/9] max-w-4xl mx-auto overflow-hidden rounded-[2.5rem] border border-white/5 cyan-box-glow">
-          <Image 
+        <div className="relative w-full aspect-[2/3] md:aspect-[16/9] max-w-4xl mx-auto overflow-hidden rounded-[2.5rem] border border-white/5 cyan-box-glow bg-[#15171e]">
+          {/* Using standard img tag as requested for details view */}
+          <img 
             src={movie.posterUrl} 
             alt={movie.title}
-            fill
-            className="object-cover"
-            priority
-            unoptimized={movie.posterUrl.startsWith('http')}
+            className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
         </div>
@@ -84,20 +82,24 @@ export function MovieDetailsView({ movie, onBack }: MovieDetailsViewProps) {
           {/* Action Buttons */}
           <div className="grid gap-4 pt-4">
             <Button 
+              asChild
               className="w-full h-16 rounded-2xl bg-primary text-black font-black italic text-lg cyan-box-glow hover:bg-primary/90 flex items-center justify-center gap-3 transition-transform hover:scale-[1.02] active:scale-[0.98]"
-              onClick={() => movie.downloadUrl && window.open(movie.downloadUrl, '_blank')}
             >
-              <Download className="h-6 w-6" />
-              DIRECT DOWNLOAD (HIGH SPEED)
+              <a href={movie.downloadUrl || '#'} target="_blank" rel="noopener noreferrer">
+                <Download className="h-6 w-6" />
+                DIRECT DOWNLOAD (HIGH SPEED)
+              </a>
             </Button>
             
             <Button 
+              asChild
               variant="outline"
               className="w-full h-16 rounded-2xl bg-secondary/30 border-white/5 text-white font-black italic text-lg hover:bg-white/5 flex items-center justify-center gap-3"
-              onClick={() => movie.videoUrl && window.open(movie.videoUrl, '_blank')}
             >
-              <Play className="h-6 w-6 fill-current" />
-              WATCH ONLINE
+              <a href={movie.videoUrl || '#'} target="_blank" rel="noopener noreferrer">
+                <Play className="h-6 w-6 fill-current" />
+                WATCH ONLINE
+              </a>
             </Button>
           </div>
 
