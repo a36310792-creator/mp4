@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react'
@@ -8,6 +7,7 @@ import { AISearch } from '@/components/movies/AISearch'
 import { BottomNav } from '@/components/navigation/BottomNav'
 import { AdminModal } from '@/components/admin/AdminModal'
 import { AppSidebar } from '@/components/navigation/AppSidebar'
+import { MovieDetailsView } from '@/components/movies/MovieDetailsView'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 import { cn } from '@/lib/utils'
@@ -17,6 +17,7 @@ export default function Home() {
   const [isAdminModalOpen, setIsAdminModalOpen] = React.useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState('')
+  const [selectedMovie, setSelectedMovie] = React.useState<any>(null)
   
   const moviesQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -31,6 +32,16 @@ export default function Home() {
       movie.title.toLowerCase().includes(searchQuery.toLowerCase())
     )
   }, [movies, searchQuery])
+
+  // If a movie is selected, show the details view
+  if (selectedMovie) {
+    return (
+      <MovieDetailsView 
+        movie={selectedMovie} 
+        onBack={() => setSelectedMovie(null)} 
+      />
+    )
+  }
 
   return (
     <main className="max-w-5xl mx-auto pt-8 px-4 pb-32">
@@ -142,6 +153,7 @@ export default function Home() {
                   title={movie.title}
                   imageUrl={movie.posterUrl}
                   quality={movie.quality || '4K'}
+                  onClick={() => setSelectedMovie(movie)}
                 />
               ))}
             </div>

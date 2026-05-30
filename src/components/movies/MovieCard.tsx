@@ -9,15 +9,19 @@ import { cn } from '@/lib/utils'
 interface MovieCardProps {
   title: string
   imageUrl: string
-  quality?: '4K' | 'HD' | 'SD'
+  quality?: string
   className?: string
+  onClick?: () => void
 }
 
-export function MovieCard({ title, imageUrl, quality = '4K', className }: MovieCardProps) {
+export function MovieCard({ title, imageUrl, quality = '4K', className, onClick }: MovieCardProps) {
   const [isBookmarked, setIsBookmarked] = React.useState(false)
 
   return (
-    <div className={cn("group relative flex flex-col gap-3 cursor-pointer transition-all duration-500", className)}>
+    <div 
+      className={cn("group relative flex flex-col gap-3 cursor-pointer transition-all duration-500", className)}
+      onClick={onClick}
+    >
       <div className="relative aspect-[2/3] overflow-hidden rounded-3xl border border-white/5 cyan-box-glow hover:border-primary/50 transition-all bg-secondary/30">
         <Image 
           src={imageUrl} 
@@ -32,7 +36,7 @@ export function MovieCard({ title, imageUrl, quality = '4K', className }: MovieC
         <div className="absolute top-4 left-4">
           <Badge className={cn(
             "font-black text-[9px] px-2.5 py-1 border-none shadow-xl tracking-tighter italic",
-            quality === '4K' ? "bg-primary text-black" : "bg-white/20 text-white backdrop-blur-md"
+            quality.toLowerCase().includes('4k') ? "bg-primary text-black" : "bg-white/20 text-white backdrop-blur-md"
           )}>
             {quality}
           </Badge>
