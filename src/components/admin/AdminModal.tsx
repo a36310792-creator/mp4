@@ -35,7 +35,7 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
-    // Hardcoded credentials as requested
+    // Hardcoded credentials: dhirajdhakad405@gmail.com / 923688
     if (email === 'dhirajdhakad405@gmail.com' && password === '923688') {
       setIsLoggedIn(true)
       toast({
