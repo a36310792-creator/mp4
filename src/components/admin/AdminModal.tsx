@@ -36,7 +36,7 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const [title, setTitle] = React.useState('')
   const [posterUrl, setPosterUrl] = React.useState('')
   const [videoUrl, setVideoUrl] = React.useState('')
-  const [quality, setQuality] = React.useState('4K')
+  const [quality, setQuality] = React.useState('4K Ultra HD')
   
   // Advanced Form State
   const [industryTag, setIndustryTag] = React.useState('Hollywood')
@@ -55,7 +55,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
-    // CRITICAL: Hardcoded credentials as requested
     if (email === 'dhirajdhakad405@gmail.com' && password === '923688') {
       setIsLoggedIn(true)
       setCurrentView('QUICK_PUBLISH')
@@ -103,7 +102,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
           title: "Cinema Published",
           description: `${title} is now available in the 4K library.`
         })
-        // Reset fields
         setTitle('')
         setPosterUrl('')
         setVideoUrl('')
@@ -132,7 +130,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
         "relative w-full transition-all duration-500 glass border-primary/20 cyan-box-glow p-8 overflow-hidden",
         currentView === 'MANAGEMENT' ? "max-w-3xl rounded-3xl" : "max-w-lg rounded-[2.5rem]"
       )}>
-        {/* Close Button */}
         <button 
           onClick={onClose}
           className="absolute top-6 right-6 p-2 rounded-full hover:bg-white/10 transition-colors text-muted-foreground hover:text-white z-10"
@@ -207,12 +204,14 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                   <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Resolution</Label>
                   <Select value={quality} onValueChange={setQuality}>
                     <SelectTrigger className="bg-[#15171e] border-none h-12 rounded-xl">
-                      <SelectValue placeholder="4K" />
+                      <SelectValue placeholder="4K Ultra HD" />
                     </SelectTrigger>
                     <SelectContent className="bg-[#15171e] border-primary/20">
-                      <SelectItem value="4K">4K Ultra HD</SelectItem>
-                      <SelectItem value="HD">1080p HD</SelectItem>
-                      <SelectItem value="SD">Standard</SelectItem>
+                      <SelectItem value="4K Ultra HD">4K Ultra HD</SelectItem>
+                      <SelectItem value="1080p Full HD">1080p Full HD</SelectItem>
+                      <SelectItem value="720p HD">720p HD</SelectItem>
+                      <SelectItem value="480p SD">480p SD</SelectItem>
+                      <SelectItem value="CAM Rip">CAM Rip</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -282,7 +281,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
             <form onSubmit={handleAddMovie} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Left Column */}
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1 flex items-center justify-between">
@@ -317,12 +315,14 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                       <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Quality</Label>
                       <Select value={quality} onValueChange={setQuality}>
                         <SelectTrigger className="bg-[#15171e] border-none h-12 rounded-xl">
-                          <SelectValue placeholder="4K" />
+                          <SelectValue placeholder="4K Ultra HD" />
                         </SelectTrigger>
                         <SelectContent className="bg-[#15171e] border-primary/20">
-                          <SelectItem value="4K">4K Ultra HD</SelectItem>
-                          <SelectItem value="HD">1080p HD</SelectItem>
-                          <SelectItem value="SD">Standard</SelectItem>
+                          <SelectItem value="4K Ultra HD">4K Ultra HD</SelectItem>
+                          <SelectItem value="1080p Full HD">1080p Full HD</SelectItem>
+                          <SelectItem value="720p HD">720p HD</SelectItem>
+                          <SelectItem value="480p SD">480p SD</SelectItem>
+                          <SelectItem value="CAM Rip">CAM Rip</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -335,15 +335,16 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                         <SelectContent className="bg-[#15171e] border-primary/20">
                           <SelectItem value="Hollywood">Hollywood</SelectItem>
                           <SelectItem value="Bollywood">Bollywood</SelectItem>
-                          <SelectItem value="South Indian">South Indian</SelectItem>
+                          <SelectItem value="Tollywood">Tollywood</SelectItem>
                           <SelectItem value="Anime">Anime</SelectItem>
+                          <SelectItem value="K-Drama">K-Drama</SelectItem>
+                          <SelectItem value="Web Series">Web Series</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
                 </div>
 
-                {/* Right Column */}
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Watch Online URL</Label>
@@ -377,18 +378,25 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                     </div>
                     <div className="space-y-2">
                       <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Language</Label>
-                      <Input 
-                        value={language} 
-                        onChange={(e) => setLanguage(e.target.value)} 
-                        placeholder="e.g. Hindi"
-                        className="bg-[#15171e] border-none h-12 rounded-xl"
-                      />
+                      <Select value={language} onValueChange={setLanguage}>
+                        <SelectTrigger className="bg-[#15171e] border-none h-12 rounded-xl">
+                          <SelectValue placeholder="Hindi" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#15171e] border-primary/20">
+                          <SelectItem value="Hindi">Hindi</SelectItem>
+                          <SelectItem value="English">English</SelectItem>
+                          <SelectItem value="Dual Audio (Hin-Eng)">Dual Audio (Hin-Eng)</SelectItem>
+                          <SelectItem value="Tamil">Tamil</SelectItem>
+                          <SelectItem value="Telugu">Telugu</SelectItem>
+                          <SelectItem value="Japanese">Japanese</SelectItem>
+                          <SelectItem value="Korean">Korean</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Categories Section */}
               <div className="space-y-3">
                 <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Classification Categories</Label>
                 <div className="flex flex-wrap gap-2">
@@ -411,7 +419,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 </div>
               </div>
 
-              {/* Plot Synopsis */}
               <div className="space-y-2">
                 <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Plot Synopsis</Label>
                 <Textarea 

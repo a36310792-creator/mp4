@@ -20,12 +20,35 @@
         },
         "quality": {
           "type": "string",
-          "description": "The quality of the stream (e.g., 4K, HD).",
-          "enum": ["4K", "HD", "SD"]
+          "description": "The quality of the stream (e.g., 4K Ultra HD, 1080p Full HD).",
+          "enum": ["4K Ultra HD", "1080p Full HD", "720p HD", "480p SD", "CAM Rip"]
         },
-        "genre": {
+        "industryTag": {
           "type": "string",
-          "description": "Primary genre of the movie."
+          "description": "The film industry tag (e.g., Hollywood, Bollywood).",
+          "enum": ["Hollywood", "Bollywood", "Tollywood", "Anime", "K-Drama", "Web Series"]
+        },
+        "releaseYear": {
+          "type": "string",
+          "description": "The year the movie was released."
+        },
+        "language": {
+          "type": "string",
+          "description": "The language of the movie.",
+          "enum": ["Hindi", "English", "Dual Audio (Hin-Eng)", "Tamil", "Telugu", "Japanese", "Korean"]
+        },
+        "synopsis": {
+          "type": "string",
+          "description": "A brief plot summary."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "description": "URL for direct download."
+        },
+        "categories": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of movie categories."
         },
         "createdAt": {
           "type": "string",
