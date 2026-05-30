@@ -155,6 +155,18 @@ export default function Home() {
     setActiveDrillDown('details')
   }
 
+  const handleSidebarCategorySelect = (value: string, type: 'genre' | 'industry') => {
+    if (type === 'genre') {
+      setActiveGenre(value.toUpperCase());
+      setActiveIndustry('ALL');
+    } else {
+      setActiveIndustry(value.toUpperCase());
+      setActiveGenre('ALL');
+    }
+    setActiveTab('home');
+    setIsSidebarOpen(false);
+  }
+
   // Admin Dashboard View
   if (activeTab === 'admin-dashboard') {
     return (
@@ -201,7 +213,11 @@ export default function Home() {
 
   return (
     <main className="max-w-5xl mx-auto pt-8 px-4 pb-32">
-      <AppSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+      <AppSidebar 
+        isOpen={isSidebarOpen} 
+        onClose={() => setIsSidebarOpen(false)} 
+        onSelectCategory={handleSidebarCategorySelect}
+      />
 
       {/* Persistent Header */}
       <header className="mb-10 flex flex-col items-center gap-6 relative">

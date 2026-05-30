@@ -7,17 +7,18 @@ import { cn } from '@/lib/utils'
 interface AppSidebarProps {
   isOpen: boolean
   onClose: () => void
+  onSelectCategory: (value: string, type: 'genre' | 'industry') => void
 }
 
-export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
+export function AppSidebar({ isOpen, onClose, onSelectCategory }: AppSidebarProps) {
   const categories = [
-    { label: 'Bollywood', icon: Film },
-    { label: 'Hollywood', icon: Globe },
-    { label: 'South Movie', icon: PlayCircle },
-    { label: 'Web Series', icon: Tv },
-    { label: 'Animation', icon: Zap },
-    { label: 'Cartoon', icon: Ghost },
-  ]
+    { label: 'Bollywood', icon: Film, type: 'industry', value: 'BOLLYWOOD' },
+    { label: 'Hollywood', icon: Globe, type: 'industry', value: 'HOLLYWOOD' },
+    { label: 'South Movie', icon: PlayCircle, type: 'industry', value: 'TOLLYWOOD' },
+    { label: 'Web Series', icon: Tv, type: 'industry', value: 'WEB SERIES' },
+    { label: 'Animation', icon: Zap, type: 'genre', value: 'ANIME' },
+    { label: 'Cartoon', icon: Ghost, type: 'genre', value: 'ANIME' },
+  ] as const
 
   return (
     <>
@@ -54,6 +55,7 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
             {categories.map((item) => (
               <button
                 key={item.label}
+                onClick={() => onSelectCategory(item.value, item.type)}
                 className="group flex items-center justify-between p-4 rounded-2xl text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all duration-300 border border-transparent hover:border-primary/20"
               >
                 <div className="flex items-center gap-3">
