@@ -2,7 +2,7 @@
 "use client"
 
 import React from 'react'
-import { X, ShieldCheck, PlusCircle, Loader2, Sparkles, ArrowLeft, Check, Film } from 'lucide-react'
+import { X, ShieldCheck, PlusCircle, Loader2, Sparkles, ArrowLeft, Check, Film, Trash2, Edit3 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -18,12 +18,15 @@ import { cn } from '@/lib/utils'
 interface AdminModalProps {
   isOpen: boolean
   onClose: () => void
+  movies: any[]
   onMovieAdded?: (movie: any) => void
+  onMovieDeleted?: (movieId: string) => void
+  onMovieUpdated?: (movie: any) => void
 }
 
 type AdminView = 'LOGIN' | 'QUICK_PUBLISH' | 'MANAGEMENT'
 
-export function AdminModal({ isOpen, onClose, onMovieAdded }: AdminModalProps) {
+export function AdminModal({ isOpen, onClose, movies, onMovieAdded, onMovieDeleted, onMovieUpdated }: AdminModalProps) {
   const db = useFirestore()
   const { toast } = useToast()
   
@@ -32,6 +35,9 @@ export function AdminModal({ isOpen, onClose, onMovieAdded }: AdminModalProps) {
   const [password, setPassword] = React.useState('')
   const [isLoggedIn, setIsLoggedIn] = React.useState(false)
   const [currentView, setCurrentView] = React.useState<AdminView>('LOGIN')
+
+  // Editing State
+  const [editingMovieId, setEditingMovieId] = React.useState<string | null>(null)
 
   // Form State
   const [title, setTitle] = React.useState('')
@@ -83,7 +89,7 @@ export function AdminModal({ isOpen, onClose, onMovieAdded }: AdminModalProps) {
     setIsPublishing(true)
     
     const movieData = {
-      id: `local-${Date.now()}`,
+      id: editingMovieId || `local-${Date.now()}`,
       title,
       posterUrl,
       videoUrl: videoUrl || watchOnlineUrl,
@@ -97,31 +103,35 @@ export function AdminModal({ isOpen, onClose, onMovieAdded }: AdminModalProps) {
       createdAt: new Date().toISOString()
     }
 
-    // Inform parent to update state and localStorage immediately
-    if (onMovieAdded) {
-      onMovieAdded(movieData)
-    }
+    if (editingMovieId) {
+      if (onMovieUpdated) onMovieUpdated(movieData)
+      toast({ title: "Content Updated", description: `${title} has been updated successfully.` })
+    } else {
+      if (onMovieAdded) onMovieAdded(movieData)
+      toast({ title: "Cinema Published", description: `${title} is now available in the library.` })
 
-    // Try to sync to Firestore in background
-    if (db) {
-      addDoc(collection(db, "movies"), {
-        ...movieData,
-        createdAt: serverTimestamp()
-      }).catch(async (err) => {
-        const permissionError = new FirestorePermissionError({
-          path: 'movies',
-          operation: 'create',
-          requestResourceData: movieData
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      })
+      // Try to sync to Firestore in background only for NEW movies
+      if (db) {
+        addDoc(collection(db, "movies"), {
+          ...movieData,
+          createdAt: serverTimestamp()
+        }).catch(async (err) => {
+          const permissionError = new FirestorePermissionError({
+            path: 'movies',
+            operation: 'create',
+            requestResourceData: movieData
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        })
+      }
     }
-
-    toast({
-      title: "Cinema Published",
-      description: `${title} is now available in the 4K library.`
-    })
     
+    resetForm()
+    setIsPublishing(false)
+    if (currentView === 'MANAGEMENT' && !editingMovieId) setCurrentView('QUICK_PUBLISH')
+  }
+
+  const resetForm = () => {
     setTitle('')
     setPosterUrl('')
     setVideoUrl('')
@@ -129,15 +139,42 @@ export function AdminModal({ isOpen, onClose, onMovieAdded }: AdminModalProps) {
     setDownloadUrl('')
     setSynopsis('')
     setSelectedCategories([])
-    setIsPublishing(false)
-    if (currentView === 'MANAGEMENT') setCurrentView('QUICK_PUBLISH')
+    setEditingMovieId(null)
+    setQuality('4K Ultra HD')
+    setIndustryTag('Hollywood')
+    setLanguage('Hindi')
+  }
+
+  const handleEdit = (movie: any) => {
+    setEditingMovieId(movie.id)
+    setTitle(movie.title)
+    setPosterUrl(movie.posterUrl)
+    setVideoUrl(movie.videoUrl || '')
+    setWatchOnlineUrl(movie.videoUrl || '')
+    setDownloadUrl(movie.downloadUrl || '')
+    setQuality(movie.quality || '4K Ultra HD')
+    setIndustryTag(movie.industryTag || 'Hollywood')
+    setReleaseYear(movie.releaseYear || new Date().getFullYear().toString())
+    setLanguage(movie.language || 'Hindi')
+    setSynopsis(movie.synopsis || '')
+    setSelectedCategories(movie.categories || [])
+    
+    // Scroll form into view
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleDelete = (movieId: string, movieTitle: string) => {
+    if (window.confirm(`Are you sure you want to delete "${movieTitle}"? This action cannot be undone.`)) {
+      if (onMovieDeleted) onMovieDeleted(movieId)
+      toast({ title: "Movie Deleted", description: `${movieTitle} has been removed from the library.` })
+    }
   }
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/90 backdrop-blur-xl animate-in fade-in duration-300 overflow-y-auto">
       <div className={cn(
-        "relative w-full transition-all duration-500 glass border-primary/20 cyan-box-glow p-8 overflow-hidden",
-        currentView === 'MANAGEMENT' ? "max-w-3xl rounded-3xl" : "max-w-lg rounded-[2.5rem]"
+        "relative w-full transition-all duration-500 glass border-primary/20 cyan-box-glow p-8 overflow-hidden my-8",
+        currentView === 'MANAGEMENT' ? "max-w-4xl rounded-3xl" : "max-w-lg rounded-[2.5rem]"
       )}>
         <button 
           onClick={onClose}
@@ -258,7 +295,7 @@ export function AdminModal({ isOpen, onClose, onMovieAdded }: AdminModalProps) {
                   onClick={() => setCurrentView('MANAGEMENT')}
                   className="w-full text-primary font-bold text-[10px] uppercase tracking-widest hover:bg-primary/10"
                 >
-                  Switch to Management Form
+                  Switch to Management Hub
                 </Button>
                 <Button 
                   type="button" 
@@ -274,22 +311,26 @@ export function AdminModal({ isOpen, onClose, onMovieAdded }: AdminModalProps) {
         )}
 
         {currentView === 'MANAGEMENT' && (
-          <div className="space-y-8 animate-in slide-in-from-right-4 duration-500">
+          <div className="space-y-12 animate-in slide-in-from-right-4 duration-500">
             <div className="flex items-center gap-4">
               <button 
-                onClick={() => setCurrentView('QUICK_PUBLISH')}
+                onClick={() => { setCurrentView('QUICK_PUBLISH'); resetForm(); }}
                 className="p-2 rounded-full hover:bg-white/10 transition-colors"
               >
                 <ArrowLeft className="h-5 w-5 text-primary" />
               </button>
               <div>
-                <h2 className="text-2xl font-black italic text-primary cyan-glow uppercase tracking-tighter">Management</h2>
-                <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">Advanced Cinematic Control</p>
+                <h2 className="text-2xl font-black italic text-primary cyan-glow uppercase tracking-tighter">
+                  {editingMovieId ? 'Update Cinematic' : 'Management'}
+                </h2>
+                <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">
+                  {editingMovieId ? `Editing: ${editingMovieId}` : 'Advanced Cinematic Control'}
+                </p>
               </div>
             </div>
 
-            <form onSubmit={handleAddMovie} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onSubmit={handleAddMovie} className="space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Movie Title</Label>
@@ -432,11 +473,66 @@ export function AdminModal({ isOpen, onClose, onMovieAdded }: AdminModalProps) {
                 />
               </div>
 
-              <Button type="submit" className="w-full h-16 font-black italic text-xl cyan-box-glow rounded-2xl bg-primary text-black hover:bg-primary/90 mt-4" disabled={isPublishing}>
-                {isPublishing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Film className="mr-2 h-5 w-5" />}
-                INITIALIZE WORLDWIDE RELEASE
-              </Button>
+              <div className="flex gap-4">
+                <Button type="submit" className="flex-1 h-16 font-black italic text-xl cyan-box-glow rounded-2xl bg-primary text-black hover:bg-primary/90" disabled={isPublishing}>
+                  {isPublishing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Film className="mr-2 h-5 w-5" />}
+                  {editingMovieId ? 'UPDATE MOVIE' : 'INITIALIZE WORLDWIDE RELEASE'}
+                </Button>
+                {editingMovieId && (
+                  <Button type="button" onClick={resetForm} variant="outline" className="h-16 px-6 rounded-2xl border-white/10 text-muted-foreground hover:text-white">
+                    CANCEL
+                  </Button>
+                )}
+              </div>
             </form>
+
+            {/* Manage Content Section */}
+            <div className="pt-10 border-t border-white/5">
+              <div className="flex items-center gap-2 mb-6">
+                <Sparkles className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-black italic uppercase tracking-tighter text-white">Manage Content</h3>
+              </div>
+              <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 no-scrollbar">
+                {movies.length > 0 ? (
+                  movies.map((movie) => (
+                    <div 
+                      key={movie.id} 
+                      className="flex items-center justify-between p-4 bg-[#15171e] rounded-2xl border border-white/5 hover:border-white/10 transition-all"
+                    >
+                      <div className="flex items-center gap-4 overflow-hidden">
+                        <div className="w-12 h-16 rounded-lg overflow-hidden shrink-0 border border-white/10">
+                          <img src={movie.posterUrl} alt={movie.title} className="w-full h-full object-cover" />
+                        </div>
+                        <div className="overflow-hidden">
+                          <h4 className="font-bold text-sm text-white truncate uppercase italic">{movie.title}</h4>
+                          <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">{movie.quality} • {movie.industryTag}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button 
+                          onClick={() => handleEdit(movie)}
+                          className="p-2.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-black transition-all"
+                          title="Edit"
+                        >
+                          <Edit3 className="h-4 w-4" />
+                        </button>
+                        <button 
+                          onClick={() => handleDelete(movie.id, movie.title)}
+                          className="p-2.5 rounded-xl bg-destructive/10 text-destructive hover:bg-destructive hover:text-white transition-all"
+                          title="Delete"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-10 glass rounded-3xl border-dashed border-white/10">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">No local movies discovered</p>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>

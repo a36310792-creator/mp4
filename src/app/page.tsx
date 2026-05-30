@@ -22,7 +22,7 @@ const DUMMY_MOVIES = [
     id: 'trial-1',
     title: 'Deadpool & Wolverine',
     posterUrl: 'https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg',
-    quality: '4K',
+    quality: '4K Ultra HD',
     releaseYear: '2024',
     language: 'Hindi',
     synopsis: 'A weary Wolverine finds himself recovering from his injuries when he comes across a loudmouth Deadpool who has traveled back in time to heal his best friend.',
@@ -35,7 +35,7 @@ const DUMMY_MOVIES = [
     id: 'trial-2',
     title: 'John Wick: Chapter 4',
     posterUrl: 'https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHazJqc.jpg',
-    quality: 'HD',
+    quality: '1080p Full HD',
     releaseYear: '2023',
     language: 'English',
     synopsis: 'With the price on his head ever increasing, John Wick uncovers a path to defeating The High Table.',
@@ -48,7 +48,7 @@ const DUMMY_MOVIES = [
     id: 'trial-3',
     title: 'Avatar: The Way of Water',
     posterUrl: 'https://image.tmdb.org/t/p/w500/t6HIqrHeCPJ159265r9fR0QzGIE.jpg',
-    quality: '4K',
+    quality: '4K Ultra HD',
     releaseYear: '2022',
     language: 'English',
     synopsis: 'Jake Sully lives with his newfound family formed on the extrasolar moon Pandora. Once a familiar threat returns to finish what was previously started.',
@@ -61,7 +61,7 @@ const DUMMY_MOVIES = [
     id: 'trial-4',
     title: 'Inception',
     posterUrl: 'https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg',
-    quality: 'HD',
+    quality: '1080p Full HD',
     releaseYear: '2010',
     language: 'English',
     synopsis: 'A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.',
@@ -107,9 +107,21 @@ export default function Home() {
     }
   }, [])
 
-  // Update LocalStorage whenever movies change
+  // Local Data Handlers
   const handleMovieAdded = (newMovie: any) => {
     const updatedMovies = [newMovie, ...movies]
+    setMovies(updatedMovies)
+    localStorage.setItem('savedMovies', JSON.stringify(updatedMovies))
+  }
+
+  const handleMovieDeleted = (movieId: string) => {
+    const updatedMovies = movies.filter(m => m.id !== movieId)
+    setMovies(updatedMovies)
+    localStorage.setItem('savedMovies', JSON.stringify(updatedMovies))
+  }
+
+  const handleMovieUpdated = (updatedMovie: any) => {
+    const updatedMovies = movies.map(m => m.id === updatedMovie.id ? updatedMovie : m)
     setMovies(updatedMovies)
     localStorage.setItem('savedMovies', JSON.stringify(updatedMovies))
   }
@@ -124,7 +136,7 @@ export default function Home() {
   const allMovies = React.useMemo(() => {
     const firestoreList = firestoreMovies || []
     const combined = [...firestoreList, ...movies]
-    const unique = Array.from(new Map(combined.map(item => [item.title, item])).values())
+    const unique = Array.from(new Map(combined.map(item => [item.id || item.title, item])).values())
     return unique
   }, [firestoreMovies, movies])
 
@@ -293,7 +305,10 @@ export default function Home() {
       <AdminModal 
         isOpen={isAdminModalOpen} 
         onClose={() => setIsAdminModalOpen(false)} 
+        movies={movies}
         onMovieAdded={handleMovieAdded}
+        onMovieDeleted={handleMovieDeleted}
+        onMovieUpdated={handleMovieUpdated}
       />
 
       <BottomNav 
