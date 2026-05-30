@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react'
@@ -12,6 +13,57 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 import { cn } from '@/lib/utils'
 
+const DUMMY_MOVIES = [
+  {
+    id: 'trial-1',
+    title: 'Deadpool & Wolverine',
+    posterUrl: 'https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg',
+    quality: '4K',
+    releaseYear: '2024',
+    language: 'Hindi',
+    synopsis: 'A weary Wolverine finds himself recovering from his injuries when he comes across a loudmouth Deadpool who has traveled back in time to heal his best friend.',
+    categories: ['Action', 'Comedy', 'Sci-Fi'],
+    videoUrl: '#',
+    downloadUrl: '#'
+  },
+  {
+    id: 'trial-2',
+    title: 'John Wick: Chapter 4',
+    posterUrl: 'https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHazJqc.jpg',
+    quality: 'HD',
+    releaseYear: '2023',
+    language: 'English',
+    synopsis: 'With the price on his head ever increasing, John Wick uncovers a path to defeating The High Table.',
+    categories: ['Action', 'Thriller'],
+    videoUrl: '#',
+    downloadUrl: '#'
+  },
+  {
+    id: 'trial-3',
+    title: 'Avatar: The Way of Water',
+    posterUrl: 'https://image.tmdb.org/t/p/w500/t6HIqrHeCPJ159265r9fR0QzGIE.jpg',
+    quality: '4K',
+    releaseYear: '2022',
+    language: 'English',
+    synopsis: 'Jake Sully lives with his newfound family formed on the extrasolar moon Pandora. Once a familiar threat returns to finish what was previously started.',
+    categories: ['Sci-Fi', 'Action', 'Adventure'],
+    videoUrl: '#',
+    downloadUrl: '#'
+  },
+  {
+    id: 'trial-4',
+    title: 'Inception',
+    posterUrl: 'https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg',
+    quality: 'HD',
+    releaseYear: '2010',
+    language: 'English',
+    synopsis: 'A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.',
+    categories: ['Sci-Fi', 'Thriller', 'Action'],
+    videoUrl: '#',
+    downloadUrl: '#'
+  }
+]
+
 export default function Home() {
   const db = useFirestore()
   const [isAdminModalOpen, setIsAdminModalOpen] = React.useState(false)
@@ -24,16 +76,20 @@ export default function Home() {
     return query(collection(db, 'movies'), orderBy('createdAt', 'desc'))
   }, [db])
 
-  const { data: movies, loading } = useCollection(moviesQuery)
+  const { data: firestoreMovies, loading } = useCollection(moviesQuery)
+
+  const allMovies = React.useMemo(() => {
+    const list = firestoreMovies || []
+    // Combine Firestore movies with dummy movies, prioritizing Firestore ones
+    return [...list, ...DUMMY_MOVIES]
+  }, [firestoreMovies])
 
   const filteredMovies = React.useMemo(() => {
-    if (!movies) return []
-    return movies.filter((movie: any) => 
+    return allMovies.filter((movie: any) => 
       movie.title.toLowerCase().includes(searchQuery.toLowerCase())
     )
-  }, [movies, searchQuery])
+  }, [allMovies, searchQuery])
 
-  // If a movie is selected, show the details view
   if (selectedMovie) {
     return (
       <MovieDetailsView 
@@ -45,17 +101,14 @@ export default function Home() {
 
   return (
     <main className="max-w-5xl mx-auto pt-8 px-4 pb-32">
-      {/* Sidebar Component */}
       <AppSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
-      {/* Header Section */}
       <header className="mb-10 flex flex-col items-center gap-6 relative">
         <div className="bg-primary/10 border border-primary/20 rounded-full px-4 py-2 flex items-center gap-2 text-[10px] font-bold text-primary italic uppercase tracking-wider">
           <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
           Streaming Pro
         </div>
         
-        {/* Brand Area with Menu Button */}
         <div className="flex items-center gap-4">
           <button 
             onClick={() => setIsSidebarOpen(true)}
@@ -71,12 +124,10 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Semantic AI Search */}
       <div className="mb-8">
         <AISearch searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       </div>
 
-      {/* Sponsored Banner */}
       <div className="flex flex-col items-center gap-2 mb-10 px-4">
         <span className="text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-black italic">SPONSORED PREMIUM CONTENT</span>
         <div className="w-full max-w-xl bg-secondary/30 rounded-2xl p-5 flex items-center gap-5 border border-white/5 cyan-box-glow backdrop-blur-md">
@@ -93,9 +144,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Filter Categories */}
       <div className="space-y-4 mb-12">
-        {/* Row 1 */}
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
           {['ALL', 'ACTION', 'HORROR', 'ANIME', 'SCI-FI'].map((cat, i) => (
             <button
@@ -112,7 +161,6 @@ export default function Home() {
           ))}
         </div>
 
-        {/* Row 2 */}
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
           {['ALL', 'BOLLYWOOD', 'HOLLYWOOD', 'YEAR: ALL'].map((cat, i) => (
             <button
@@ -131,7 +179,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Movie Grid */}
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-8 justify-center">
           <TrendingUp className="h-5 w-5 text-primary" />
@@ -144,40 +191,31 @@ export default function Home() {
               <div key={i} className="aspect-[2/3] bg-secondary/50 rounded-2xl animate-pulse" />
             ))}
           </div>
-        ) : movies && movies.length > 0 ? (
-          filteredMovies.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-              {filteredMovies.map((movie: any) => (
-                <MovieCard 
-                  key={movie.id}
-                  title={movie.title}
-                  imageUrl={movie.posterUrl}
-                  quality={movie.quality || '4K'}
-                  onClick={() => setSelectedMovie(movie)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="py-20 text-center glass rounded-3xl border-dashed border-white/10">
-              <p className="text-muted-foreground font-medium italic">No movies found matching your search.</p>
-            </div>
-          )
+        ) : filteredMovies.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+            {filteredMovies.map((movie: any) => (
+              <MovieCard 
+                key={movie.id}
+                title={movie.title}
+                imageUrl={movie.posterUrl}
+                quality={movie.quality || '4K'}
+                onClick={() => setSelectedMovie(movie)}
+              />
+            ))}
+          </div>
         ) : (
           <div className="py-20 text-center glass rounded-3xl border-dashed border-white/10">
             <Sparkles className="h-10 w-10 text-primary/20 mx-auto mb-4" />
-            <p className="text-muted-foreground font-medium italic">The cinematic library is currently empty.</p>
-            <p className="text-xs text-muted-foreground/60 mt-2">Open Settings to publish movies.</p>
+            <p className="text-muted-foreground font-medium italic">No movies found matching your search.</p>
           </div>
         )}
       </section>
 
-      {/* Admin Modal */}
       <AdminModal 
         isOpen={isAdminModalOpen} 
         onClose={() => setIsAdminModalOpen(false)} 
       />
 
-      {/* Mobile Navigation */}
       <BottomNav onSettingsClick={() => setIsAdminModalOpen(true)} />
     </main>
   )
