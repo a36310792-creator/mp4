@@ -1,17 +1,19 @@
 "use client"
 
 import React from 'react'
-import { TrendingUp, Sparkles } from 'lucide-react'
+import { TrendingUp, Sparkles, Menu } from 'lucide-react'
 import { MovieCard } from '@/components/movies/MovieCard'
 import { AISearch } from '@/components/movies/AISearch'
 import { BottomNav } from '@/components/navigation/BottomNav'
 import { AdminModal } from '@/components/admin/AdminModal'
+import { AppSidebar } from '@/components/navigation/AppSidebar'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 
 export default function Home() {
   const db = useFirestore()
   const [isAdminModalOpen, setIsAdminModalOpen] = React.useState(false)
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState('')
   
   const moviesQuery = useMemoFirebase(() => {
@@ -30,18 +32,30 @@ export default function Home() {
 
   return (
     <main className="max-w-5xl mx-auto pt-8 px-4 pb-32">
+      {/* Sidebar Component */}
+      <AppSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+
       {/* Header Section */}
-      <header className="mb-10 flex flex-col items-center gap-6">
+      <header className="mb-10 flex flex-col items-center gap-6 relative">
         <div className="bg-primary/10 border border-primary/20 rounded-full px-4 py-2 flex items-center gap-2 text-[10px] font-bold text-primary italic uppercase tracking-wider">
           <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
           Streaming Pro
         </div>
         
-        {/* Massive Centered Heading */}
-        <h1 className="text-[40px] md:text-[60px] font-black font-headline tracking-tighter italic text-white text-center uppercase leading-none" 
-            style={{ textShadow: '0 0 20px rgba(0, 229, 255, 0.5)' }}>
-          4KMOVIES
-        </h1>
+        {/* Brand Area with Menu Button */}
+        <div className="flex items-center gap-4">
+          <button 
+            onClick={() => setIsSidebarOpen(true)}
+            className="p-2 -ml-2 rounded-full hover:bg-white/5 text-white transition-colors lg:absolute lg:left-0 lg:top-1/2 lg:-translate-y-1/2"
+          >
+            <Menu className="h-8 w-8" />
+          </button>
+          
+          <h1 className="text-[40px] md:text-[60px] font-black font-headline tracking-tighter italic text-white text-center uppercase leading-none" 
+              style={{ textShadow: '0 0 20px rgba(0, 229, 255, 0.5)' }}>
+            4KMOVIES
+          </h1>
+        </div>
       </header>
 
       {/* Semantic AI Search */}
