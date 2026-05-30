@@ -18,11 +18,12 @@ import { cn } from '@/lib/utils'
 interface AdminModalProps {
   isOpen: boolean
   onClose: () => void
+  onMovieAdded?: (movie: any) => void
 }
 
 type AdminView = 'LOGIN' | 'QUICK_PUBLISH' | 'MANAGEMENT'
 
-export function AdminModal({ isOpen, onClose }: AdminModalProps) {
+export function AdminModal({ isOpen, onClose, onMovieAdded }: AdminModalProps) {
   const db = useFirestore()
   const { toast } = useToast()
   
@@ -79,39 +80,34 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
   const handleAddMovie = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!db) return
     setIsPublishing(true)
     
     const movieData = {
+      id: `local-${Date.now()}`,
       title,
       posterUrl,
       videoUrl: videoUrl || watchOnlineUrl,
       quality,
-      industryTag: currentView === 'MANAGEMENT' ? industryTag : null,
-      downloadUrl: currentView === 'MANAGEMENT' ? downloadUrl : null,
-      releaseYear: currentView === 'MANAGEMENT' ? releaseYear : null,
-      language: currentView === 'MANAGEMENT' ? language : null,
-      synopsis: currentView === 'MANAGEMENT' ? synopsis : null,
+      industryTag: currentView === 'MANAGEMENT' ? industryTag : 'Hollywood',
+      downloadUrl: currentView === 'MANAGEMENT' ? downloadUrl : '',
+      releaseYear: currentView === 'MANAGEMENT' ? releaseYear : new Date().getFullYear().toString(),
+      language: currentView === 'MANAGEMENT' ? language : 'Hindi',
+      synopsis: currentView === 'MANAGEMENT' ? synopsis : '',
       categories: currentView === 'MANAGEMENT' ? selectedCategories : [],
-      createdAt: serverTimestamp()
+      createdAt: new Date().toISOString()
     }
 
-    addDoc(collection(db, "movies"), movieData)
-      .then(() => {
-        toast({
-          title: "Cinema Published",
-          description: `${title} is now available in the 4K library.`
-        })
-        setTitle('')
-        setPosterUrl('')
-        setVideoUrl('')
-        setWatchOnlineUrl('')
-        setDownloadUrl('')
-        setSynopsis('')
-        setSelectedCategories([])
-        if (currentView === 'MANAGEMENT') setCurrentView('QUICK_PUBLISH')
-      })
-      .catch(async (err) => {
+    // Inform parent to update state and localStorage immediately
+    if (onMovieAdded) {
+      onMovieAdded(movieData)
+    }
+
+    // Try to sync to Firestore in background
+    if (db) {
+      addDoc(collection(db, "movies"), {
+        ...movieData,
+        createdAt: serverTimestamp()
+      }).catch(async (err) => {
         const permissionError = new FirestorePermissionError({
           path: 'movies',
           operation: 'create',
@@ -119,9 +115,22 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
         });
         errorEmitter.emit('permission-error', permissionError);
       })
-      .finally(() => {
-        setIsPublishing(false)
-      })
+    }
+
+    toast({
+      title: "Cinema Published",
+      description: `${title} is now available in the 4K library.`
+    })
+    
+    setTitle('')
+    setPosterUrl('')
+    setVideoUrl('')
+    setWatchOnlineUrl('')
+    setDownloadUrl('')
+    setSynopsis('')
+    setSelectedCategories([])
+    setIsPublishing(false)
+    if (currentView === 'MANAGEMENT') setCurrentView('QUICK_PUBLISH')
   }
 
   return (
@@ -283,12 +292,7 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1 flex items-center justify-between">
-                      Movie Title
-                      <Button size="icon" variant="ghost" className="h-6 w-6 text-primary hover:text-primary hover:bg-primary/10">
-                        <Sparkles className="h-3.5 w-3.5" />
-                      </Button>
-                    </Label>
+                    <Label className="text-[10px] uppercase font-bold text-muted-foreground ml-1">Movie Title</Label>
                     <Input 
                       value={title} 
                       onChange={(e) => setTitle(e.target.value)} 
@@ -307,7 +311,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                       className="bg-[#15171e] border-none h-12 rounded-xl"
                       required
                     />
-                    <p className="text-[9px] text-muted-foreground/50 italic ml-1">* Preferred aspect ratio 2:3</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">

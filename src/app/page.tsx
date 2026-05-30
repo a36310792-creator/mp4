@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react'
@@ -83,6 +84,31 @@ export default function Home() {
   // Filtering States
   const [activeGenre, setActiveGenre] = React.useState('ALL')
   const [activeIndustry, setActiveIndustry] = React.useState('ALL')
+
+  // Local Persistence State
+  const [movies, setMovies] = React.useState<any[]>([])
+
+  // Initialize from LocalStorage
+  React.useEffect(() => {
+    const saved = localStorage.getItem('savedMovies')
+    if (saved) {
+      try {
+        setMovies(JSON.parse(saved))
+      } catch (e) {
+        setMovies(DUMMY_MOVIES)
+      }
+    } else {
+      setMovies(DUMMY_MOVIES)
+      localStorage.setItem('savedMovies', JSON.stringify(DUMMY_MOVIES))
+    }
+  }, [])
+
+  // Update LocalStorage whenever movies change
+  const handleMovieAdded = (newMovie: any) => {
+    const updatedMovies = [newMovie, ...movies]
+    setMovies(updatedMovies)
+    localStorage.setItem('savedMovies', JSON.stringify(updatedMovies))
+  }
   
   const moviesQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -92,9 +118,13 @@ export default function Home() {
   const { data: firestoreMovies } = useCollection(moviesQuery)
 
   const allMovies = React.useMemo(() => {
-    const list = firestoreMovies || []
-    return [...list, ...DUMMY_MOVIES]
-  }, [firestoreMovies])
+    const firestoreList = firestoreMovies || []
+    // Combine local persistent state with any new firestore data
+    // Use movie title or ID as key to prevent duplicates if they sync
+    const combined = [...firestoreList, ...movies]
+    const unique = Array.from(new Map(combined.map(item => [item.title, item])).values())
+    return unique
+  }, [firestoreMovies, movies])
 
   const filteredMovies = React.useMemo(() => {
     return allMovies.filter((movie: any) => {
@@ -227,7 +257,6 @@ export default function Home() {
               </div>
             ) : (
               <div className="py-20 text-center glass rounded-3xl border-dashed border-white/10">
-                <Sparkles className="h-10 w-10 text-primary/20 mx-auto mb-4" />
                 <p className="text-muted-foreground font-medium italic">No movies found in this category.</p>
               </div>
             )}
@@ -241,6 +270,7 @@ export default function Home() {
       <AdminModal 
         isOpen={isAdminModalOpen} 
         onClose={() => setIsAdminModalOpen(false)} 
+        onMovieAdded={handleMovieAdded}
       />
 
       <BottomNav 
