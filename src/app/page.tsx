@@ -23,6 +23,7 @@ const DUMMY_MOVIES = [
     language: 'Hindi',
     synopsis: 'A weary Wolverine finds himself recovering from his injuries when he comes across a loudmouth Deadpool who has traveled back in time to heal his best friend.',
     categories: ['Action', 'Comedy', 'Sci-Fi'],
+    industryTag: 'Hollywood',
     videoUrl: 'https://example.com/stream/deadpool',
     downloadUrl: 'https://example.com/download/deadpool'
   },
@@ -35,6 +36,7 @@ const DUMMY_MOVIES = [
     language: 'English',
     synopsis: 'With the price on his head ever increasing, John Wick uncovers a path to defeating The High Table.',
     categories: ['Action', 'Thriller'],
+    industryTag: 'Hollywood',
     videoUrl: 'https://example.com/stream/johnwick',
     downloadUrl: 'https://example.com/download/johnwick'
   },
@@ -47,6 +49,7 @@ const DUMMY_MOVIES = [
     language: 'English',
     synopsis: 'Jake Sully lives with his newfound family formed on the extrasolar moon Pandora. Once a familiar threat returns to finish what was previously started.',
     categories: ['Sci-Fi', 'Action', 'Adventure'],
+    industryTag: 'Hollywood',
     videoUrl: 'https://example.com/stream/avatar',
     downloadUrl: 'https://example.com/download/avatar'
   },
@@ -59,6 +62,7 @@ const DUMMY_MOVIES = [
     language: 'English',
     synopsis: 'A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.',
     categories: ['Sci-Fi', 'Thriller', 'Action'],
+    industryTag: 'Hollywood',
     videoUrl: 'https://example.com/stream/inception',
     downloadUrl: 'https://example.com/download/inception'
   }
@@ -69,6 +73,10 @@ export default function Home() {
   const [isAdminModalOpen, setIsAdminModalOpen] = React.useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState('')
+  
+  // Filtering States
+  const [activeGenre, setActiveGenre] = React.useState('ALL')
+  const [activeIndustry, setActiveIndustry] = React.useState('ALL')
   
   // State for Movie Details navigation
   const [selectedMovie, setSelectedMovie] = React.useState<any>(null)
@@ -87,10 +95,14 @@ export default function Home() {
   }, [firestoreMovies])
 
   const filteredMovies = React.useMemo(() => {
-    return allMovies.filter((movie: any) => 
-      movie.title.toLowerCase().includes(searchQuery.toLowerCase())
-    )
-  }, [allMovies, searchQuery])
+    return allMovies.filter((movie: any) => {
+      const matchesSearch = movie.title.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesGenre = activeGenre === 'ALL' || (movie.categories && movie.categories.some((cat: string) => cat.toUpperCase() === activeGenre));
+      const matchesIndustry = activeIndustry === 'ALL' || (movie.industryTag && movie.industryTag.toUpperCase() === activeIndustry);
+      
+      return matchesSearch && matchesGenre && matchesIndustry;
+    })
+  }, [allMovies, searchQuery, activeGenre, activeIndustry])
 
   // Handle Card Click
   const handleMovieClick = (movie: any) => {
@@ -161,12 +173,13 @@ export default function Home() {
 
       <div className="space-y-4 mb-12">
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
-          {['ALL', 'ACTION', 'HORROR', 'ANIME', 'SCI-FI'].map((cat, i) => (
+          {['ALL', 'ACTION', 'HORROR', 'ANIME', 'SCI-FI'].map((cat) => (
             <button
               key={cat}
+              onClick={() => setActiveGenre(cat)}
               className={cn(
                 "px-6 py-2.5 rounded-full text-[11px] font-black italic tracking-wider transition-all uppercase whitespace-nowrap",
-                i === 0 
+                activeGenre === cat 
                   ? "bg-primary text-black cyan-box-glow" 
                   : "bg-secondary/50 text-muted-foreground hover:text-white border border-transparent hover:border-white/10"
               )}
@@ -177,12 +190,13 @@ export default function Home() {
         </div>
 
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
-          {['ALL', 'BOLLYWOOD', 'HOLLYWOOD', 'YEAR: ALL'].map((cat, i) => (
+          {['ALL', 'BOLLYWOOD', 'HOLLYWOOD', 'YEAR: ALL'].map((cat) => (
             <button
               key={cat}
+              onClick={() => !cat.includes('YEAR') && setActiveIndustry(cat)}
               className={cn(
                 "px-6 py-2.5 rounded-full text-[11px] font-black italic tracking-wider transition-all uppercase border whitespace-nowrap flex items-center gap-2",
-                i === 0 
+                activeIndustry === cat 
                   ? "bg-secondary/30 text-primary border-primary cyan-box-glow" 
                   : "bg-secondary/50 text-muted-foreground border-transparent hover:border-white/10 hover:text-white"
               )}
@@ -221,7 +235,7 @@ export default function Home() {
         ) : (
           <div className="py-20 text-center glass rounded-3xl border-dashed border-white/10">
             <Sparkles className="h-10 w-10 text-primary/20 mx-auto mb-4" />
-            <p className="text-muted-foreground font-medium italic">No movies found matching your search.</p>
+            <p className="text-muted-foreground font-medium italic">No movies found in this category.</p>
           </div>
         )}
       </section>
