@@ -1,8 +1,7 @@
 "use client"
 
 import React from 'react'
-import { TrendingUp, Sparkles, Search } from 'lucide-react'
-import { HeroHub } from '@/components/movies/HeroHub'
+import { TrendingUp, Sparkles } from 'lucide-react'
 import { MovieCard } from '@/components/movies/MovieCard'
 import { AISearch } from '@/components/movies/AISearch'
 import { BottomNav } from '@/components/navigation/BottomNav'
@@ -21,19 +20,19 @@ export default function Home() {
 
   return (
     <main className="max-w-5xl mx-auto pt-8 px-4 pb-32">
-      {/* Header */}
-      <header className="mb-10 flex justify-between items-center">
-        <h1 className="text-3xl font-black font-headline tracking-tighter italic text-white cyan-glow uppercase">
-          4KMovies
-        </h1>
+      {/* Header Section */}
+      <header className="mb-10 flex flex-col items-center gap-6">
         <div className="bg-primary/10 border border-primary/20 rounded-full px-4 py-2 flex items-center gap-2 text-[10px] font-bold text-primary italic uppercase tracking-wider">
           <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
           Streaming Pro
         </div>
+        
+        {/* Massive Centered Heading */}
+        <h1 className="text-[40px] md:text-[60px] font-black font-headline tracking-tighter italic text-white text-center uppercase leading-none" 
+            style={{ textShadow: '0 0 20px rgba(0, 229, 255, 0.5)' }}>
+          4KMOVIES
+        </h1>
       </header>
-
-      {/* Hero Banner */}
-      <HeroHub />
 
       {/* Semantic AI Search */}
       <div className="mb-12">
@@ -42,7 +41,7 @@ export default function Home() {
 
       {/* Movie Grid */}
       <section className="mb-12">
-        <div className="flex items-center gap-2 mb-8">
+        <div className="flex items-center gap-2 mb-8 justify-center">
           <TrendingUp className="h-5 w-5 text-primary" />
           <h2 className="text-xl font-black font-headline tracking-tight uppercase italic">Dynamic Library</h2>
         </div>
