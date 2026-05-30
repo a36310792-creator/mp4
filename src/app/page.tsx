@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react'
@@ -13,6 +12,7 @@ import { WatchlistView } from '@/components/views/WatchlistView'
 import { MovieDetailsView } from '@/components/movies/MovieDetailsView'
 import { DownloadHubView } from '@/components/movies/DownloadHubView'
 import { WebPlayerView } from '@/components/movies/WebPlayerView'
+import { AdminDashboardView } from '@/components/views/AdminDashboardView'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 import { cn } from '@/lib/utils'
@@ -155,7 +155,20 @@ export default function Home() {
     setActiveDrillDown('details')
   }
 
-  // View Routing
+  // Admin Dashboard View
+  if (activeTab === 'admin-dashboard') {
+    return (
+      <AdminDashboardView 
+        onBack={() => setActiveTab('home')}
+        movies={movies}
+        onMovieAdded={handleMovieAdded}
+        onMovieDeleted={handleMovieDeleted}
+        onMovieUpdated={handleMovieUpdated}
+      />
+    )
+  }
+
+  // Drill-down View Routing
   if (activeDrillDown === 'details' && selectedMovie) {
     return (
       <MovieDetailsView 
@@ -307,8 +320,10 @@ export default function Home() {
         onClose={() => setIsAdminModalOpen(false)} 
         movies={movies}
         onMovieAdded={handleMovieAdded}
-        onMovieDeleted={handleMovieDeleted}
-        onMovieUpdated={handleMovieUpdated}
+        onSwitchToDashboard={() => {
+          setActiveTab('admin-dashboard');
+          setIsAdminModalOpen(false);
+        }}
       />
 
       <BottomNav 
