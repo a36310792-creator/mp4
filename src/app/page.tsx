@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react'
@@ -9,6 +8,8 @@ import { BottomNav } from '@/components/navigation/BottomNav'
 import { AdminModal } from '@/components/admin/AdminModal'
 import { AppSidebar } from '@/components/navigation/AppSidebar'
 import { MovieDetailsView } from '@/components/movies/MovieDetailsView'
+import { DiscoverView } from '@/components/views/DiscoverView'
+import { WatchlistView } from '@/components/views/WatchlistView'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 import { cn } from '@/lib/utils'
@@ -74,13 +75,14 @@ export default function Home() {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState('')
   
+  // Tab/View State
+  const [activeTab, setActiveTab] = React.useState('home')
+  const [activeView, setActiveView] = React.useState('home')
+  const [selectedMovie, setSelectedMovie] = React.useState<any>(null)
+  
   // Filtering States
   const [activeGenre, setActiveGenre] = React.useState('ALL')
   const [activeIndustry, setActiveIndustry] = React.useState('ALL')
-  
-  // State for Movie Details navigation
-  const [selectedMovie, setSelectedMovie] = React.useState<any>(null)
-  const [activeView, setActiveView] = React.useState<string>('home')
   
   const moviesQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -104,32 +106,26 @@ export default function Home() {
     })
   }, [allMovies, searchQuery, activeGenre, activeIndustry])
 
-  // Handle Card Click
   const handleMovieClick = (movie: any) => {
     setSelectedMovie(movie)
     setActiveView('movie-details')
   }
 
-  // Handle Back from Details
   const handleBackToHome = () => {
     setSelectedMovie(null)
     setActiveView('home')
   }
 
-  // Render Movie Details View if active
+  // View Resolver
   if (activeView === 'movie-details' && selectedMovie) {
-    return (
-      <MovieDetailsView 
-        movie={selectedMovie} 
-        onBack={handleBackToHome} 
-      />
-    )
+    return <MovieDetailsView movie={selectedMovie} onBack={handleBackToHome} />
   }
 
   return (
     <main className="max-w-5xl mx-auto pt-8 px-4 pb-32">
       <AppSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
+      {/* Persistent Header */}
       <header className="mb-10 flex flex-col items-center gap-6 relative">
         <div className="bg-primary/10 border border-primary/20 rounded-full px-4 py-2 flex items-center gap-2 text-[10px] font-bold text-primary italic uppercase tracking-wider">
           <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
@@ -151,101 +147,113 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="mb-8">
-        <AISearch searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-      </div>
-
-      <div className="flex flex-col items-center gap-2 mb-10 px-4">
-        <span className="text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-black italic">SPONSORED PREMIUM CONTENT</span>
-        <div className="w-full max-w-xl bg-secondary/30 rounded-2xl p-5 flex items-center gap-5 border border-white/5 cyan-box-glow backdrop-blur-md">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
-            <Zap className="h-6 w-6 text-primary fill-primary animate-pulse" />
+      {/* Conditional View Rendering */}
+      {activeTab === 'home' && (
+        <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="mb-8">
+            <AISearch searchQuery={searchQuery} onSearchChange={setSearchQuery} />
           </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-white font-black italic text-lg tracking-tight uppercase leading-none">UNLOCK HIGH SPEED SERVER</span>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-3 w-3 text-[#28a745] fill-[#28a745]" />
-              <span className="text-[#28a745] text-[10px] font-black uppercase tracking-widest italic">VERIFIED SECURE LINK</span>
+
+          <div className="flex flex-col items-center gap-2 mb-10 px-4">
+            <span className="text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-black italic">SPONSORED PREMIUM CONTENT</span>
+            <div className="w-full max-w-xl bg-secondary/30 rounded-2xl p-5 flex items-center gap-5 border border-white/5 cyan-box-glow backdrop-blur-md">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+                <Zap className="h-6 w-6 text-primary fill-primary animate-pulse" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="text-white font-black italic text-lg tracking-tight uppercase leading-none">UNLOCK HIGH SPEED SERVER</span>
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3 w-3 text-[#28a745] fill-[#28a745]" />
+                  <span className="text-[#28a745] text-[10px] font-black uppercase tracking-widest italic">VERIFIED SECURE LINK</span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div className="space-y-4 mb-12">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
-          {['ALL', 'ACTION', 'HORROR', 'ANIME', 'SCI-FI'].map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveGenre(cat)}
-              className={cn(
-                "px-6 py-2.5 rounded-full text-[11px] font-black italic tracking-wider transition-all uppercase whitespace-nowrap",
-                activeGenre === cat 
-                  ? "bg-primary text-black cyan-box-glow" 
-                  : "bg-secondary/50 text-muted-foreground hover:text-white border border-transparent hover:border-white/10"
-              )}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+          <div className="space-y-4 mb-12">
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
+              {['ALL', 'ACTION', 'HORROR', 'ANIME', 'SCI-FI'].map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveGenre(cat)}
+                  className={cn(
+                    "px-6 py-2.5 rounded-full text-[11px] font-black italic tracking-wider transition-all uppercase whitespace-nowrap",
+                    activeGenre === cat 
+                      ? "bg-primary text-black cyan-box-glow" 
+                      : "bg-secondary/50 text-muted-foreground hover:text-white border border-transparent hover:border-white/10"
+                  )}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
 
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
-          {['ALL', 'BOLLYWOOD', 'HOLLYWOOD', 'YEAR: ALL'].map((cat) => (
-            <button
-              key={cat}
-              onClick={() => !cat.includes('YEAR') && setActiveIndustry(cat)}
-              className={cn(
-                "px-6 py-2.5 rounded-full text-[11px] font-black italic tracking-wider transition-all uppercase border whitespace-nowrap flex items-center gap-2",
-                activeIndustry === cat 
-                  ? "bg-secondary/30 text-primary border-primary cyan-box-glow" 
-                  : "bg-secondary/50 text-muted-foreground border-transparent hover:border-white/10 hover:text-white"
-              )}
-            >
-              {cat}
-              {cat.includes('YEAR') && <ChevronDown className="h-3 w-3" />}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <section className="mb-12">
-        <div className="flex items-center gap-2 mb-8 justify-center">
-          <TrendingUp className="h-5 w-5 text-primary" />
-          <h2 className="text-xl font-black font-headline tracking-tight uppercase italic">Dynamic Library</h2>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-            {[1, 2, 3, 4, 5].map(i => (
-              <div key={i} className="aspect-[2/3] bg-secondary/50 rounded-2xl animate-pulse" />
-            ))}
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
+              {['ALL', 'BOLLYWOOD', 'HOLLYWOOD', 'YEAR: ALL'].map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => !cat.includes('YEAR') && setActiveIndustry(cat)}
+                  className={cn(
+                    "px-6 py-2.5 rounded-full text-[11px] font-black italic tracking-wider transition-all uppercase border whitespace-nowrap flex items-center gap-2",
+                    activeIndustry === cat 
+                      ? "bg-secondary/30 text-primary border-primary cyan-box-glow" 
+                      : "bg-secondary/50 text-muted-foreground border-transparent hover:border-white/10 hover:text-white"
+                  )}
+                >
+                  {cat}
+                  {cat.includes('YEAR') && <ChevronDown className="h-3 w-3" />}
+                </button>
+              ))}
+            </div>
           </div>
-        ) : filteredMovies.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-            {filteredMovies.map((movie: any) => (
-              <MovieCard 
-                key={movie.id}
-                title={movie.title}
-                imageUrl={movie.posterUrl}
-                quality={movie.quality || '4K'}
-                onClick={() => handleMovieClick(movie)}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="py-20 text-center glass rounded-3xl border-dashed border-white/10">
-            <Sparkles className="h-10 w-10 text-primary/20 mx-auto mb-4" />
-            <p className="text-muted-foreground font-medium italic">No movies found in this category.</p>
-          </div>
-        )}
-      </section>
+
+          <section className="mb-12">
+            <div className="flex items-center gap-2 mb-8 justify-center">
+              <TrendingUp className="h-5 w-5 text-primary" />
+              <h2 className="text-xl font-black font-headline tracking-tight uppercase italic">Dynamic Library</h2>
+            </div>
+
+            {loading ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                {[1, 2, 3, 4, 5].map(i => (
+                  <div key={i} className="aspect-[2/3] bg-secondary/50 rounded-2xl animate-pulse" />
+                ))}
+              </div>
+            ) : filteredMovies.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                {filteredMovies.map((movie: any) => (
+                  <MovieCard 
+                    key={movie.id}
+                    title={movie.title}
+                    imageUrl={movie.posterUrl}
+                    quality={movie.quality || '4K'}
+                    onClick={() => handleMovieClick(movie)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="py-20 text-center glass rounded-3xl border-dashed border-white/10">
+                <Sparkles className="h-10 w-10 text-primary/20 mx-auto mb-4" />
+                <p className="text-muted-foreground font-medium italic">No movies found in this category.</p>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {activeTab === 'discover' && <DiscoverView />}
+      {activeTab === 'watchlist' && <WatchlistView />}
 
       <AdminModal 
         isOpen={isAdminModalOpen} 
         onClose={() => setIsAdminModalOpen(false)} 
       />
 
-      <BottomNav onSettingsClick={() => setIsAdminModalOpen(true)} />
+      <BottomNav 
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onSettingsClick={() => setIsAdminModalOpen(true)} 
+      />
     </main>
   )
 }

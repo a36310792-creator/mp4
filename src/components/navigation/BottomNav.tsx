@@ -6,11 +6,11 @@ import { cn } from '@/lib/utils'
 
 interface BottomNavProps {
   onSettingsClick?: () => void;
+  activeTab: string;
+  onTabChange: (tabId: string) => void;
 }
 
-export function BottomNav({ onSettingsClick }: BottomNavProps) {
-  const [activeTab, setActiveTab] = React.useState('home')
-
+export function BottomNav({ onSettingsClick, activeTab, onTabChange }: BottomNavProps) {
   const tabs = [
     { id: 'home', icon: Home, label: 'Home' },
     { id: 'discover', icon: Compass, label: 'Discover' },
@@ -22,7 +22,7 @@ export function BottomNav({ onSettingsClick }: BottomNavProps) {
     if (tabId === 'settings' && onSettingsClick) {
       onSettingsClick();
     } else {
-      setActiveTab(tabId);
+      onTabChange(tabId);
     }
   }
 
@@ -38,9 +38,9 @@ export function BottomNav({ onSettingsClick }: BottomNavProps) {
               activeTab === tab.id ? "text-primary scale-110" : "text-muted-foreground hover:text-white"
             )}
           >
-            <tab.icon className="h-6 w-6" />
-            {activeTab === tab.id && (
-              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
+            <tab.icon className={cn("h-6 w-6", activeTab === tab.id && "fill-primary/20")} />
+            {activeTab === tab.id && tab.id !== 'settings' && (
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-primary rounded-full shadow-[0_0_8px_#00e5ff]" />
             )}
           </button>
         ))}
