@@ -13,12 +13,9 @@ import { MovieDetailsView } from '@/components/movies/MovieDetailsView'
 import { DownloadHubView } from '@/components/movies/DownloadHubView'
 import { WebPlayerView } from '@/components/movies/WebPlayerView'
 import { AdminDashboardView } from '@/components/views/AdminDashboardView'
-import { SponsoredAd } from '@/components/monetization/SponsoredAd'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 import { cn } from '@/lib/utils'
-
-const AD_URL = "https://www.effectivecpmnetwork.com/wfuss39v?key=3a7661ff64367185f7512707ef7a9732"
 
 const DUMMY_MOVIES = [
   {
@@ -154,7 +151,6 @@ export default function Home() {
   }, [allMovies, searchQuery, activeGenre, activeIndustry])
 
   const handleCardClick = (movie: any) => {
-    window.open(AD_URL, '_blank');
     setSelectedMovie(movie)
     setActiveDrillDown('details')
   }
@@ -253,24 +249,19 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col items-center gap-2 mb-10 px-4">
-            <span className="text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-black italic">SPONSORED PREMIUM CONTENT</span>
+            <span className="text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-black italic">PREMIUM CONTENT</span>
             <div className="w-full max-w-xl bg-secondary/30 rounded-2xl p-5 flex items-center gap-5 border border-white/5 cyan-box-glow backdrop-blur-md">
               <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
                 <Zap className="h-6 w-6 text-primary fill-primary animate-pulse" />
               </div>
               <div className="flex flex-col gap-1">
-                <span className="text-white font-black italic text-lg tracking-tight uppercase leading-none">UNLOCK HIGH SPEED SERVER</span>
+                <span className="text-white font-black italic text-lg tracking-tight uppercase leading-none">HIGH SPEED SERVER ACTIVE</span>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-3 w-3 text-[#28a745] fill-[#28a745]" />
                   <span className="text-[#28a745] text-[10px] font-black uppercase tracking-widest italic">VERIFIED SECURE LINK</span>
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Ad Slot 1 */}
-          <div className="mb-8">
-            <SponsoredAd />
           </div>
 
           <div className="space-y-4 mb-12">
@@ -334,11 +325,6 @@ export default function Home() {
               </div>
             )}
           </section>
-
-          {/* Ad Slot 2 */}
-          <div className="mt-8">
-            <SponsoredAd />
-          </div>
         </div>
       )}
 

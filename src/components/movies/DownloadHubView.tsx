@@ -3,9 +3,6 @@
 import React from 'react'
 import { ArrowLeft, Download, Play, Zap, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { SponsoredAd } from '@/components/monetization/SponsoredAd'
-
-const AD_URL = "https://www.effectivecpmnetwork.com/wfuss39v?key=3a7661ff64367185f7512707ef7a9732"
 
 interface DownloadHubViewProps {
   movie: any
@@ -14,15 +11,6 @@ interface DownloadHubViewProps {
 }
 
 export function DownloadHubView({ movie, onBack, onNext }: DownloadHubViewProps) {
-  const handleAction = (callback: () => void) => {
-    window.open(AD_URL, '_blank');
-    callback();
-  }
-
-  const handleDownload = () => {
-    window.open(AD_URL, '_blank');
-  }
-
   return (
     <div className="min-h-screen bg-[#0b0d10] flex flex-col items-center p-6 animate-in fade-in zoom-in-95 duration-500 overflow-y-auto pb-24">
       <button 
@@ -42,16 +30,9 @@ export function DownloadHubView({ movie, onBack, onNext }: DownloadHubViewProps)
           <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">Selected: {movie.title}</p>
         </div>
 
-        {/* Page 3 Ad Slot 1 & 2 */}
-        <div className="space-y-4">
-          <SponsoredAd />
-          <SponsoredAd />
-        </div>
-
         <div className="grid gap-4">
           <Button 
             asChild
-            onClick={handleDownload}
             className="w-full h-24 rounded-[2rem] bg-primary text-black font-black italic text-xl shadow-[0_0_40px_rgba(0,229,255,0.4)] hover:shadow-[0_0_60px_rgba(0,229,255,0.6)] transition-all border-none group"
           >
             <a href={movie.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center justify-center">
@@ -64,20 +45,13 @@ export function DownloadHubView({ movie, onBack, onNext }: DownloadHubViewProps)
           </Button>
 
           <Button 
-            onClick={() => handleAction(onNext)}
+            onClick={onNext}
             variant="outline"
             className="w-full h-16 rounded-[1.5rem] border-primary/30 text-primary font-black italic text-lg hover:bg-primary/5 transition-all flex items-center justify-center gap-3"
           >
             <Play className="h-6 w-6 fill-current" />
             STREAM ONLINE
           </Button>
-        </div>
-
-        {/* Page 3 Ad Slot 3, 4 & 5 */}
-        <div className="space-y-4">
-          <SponsoredAd />
-          <SponsoredAd />
-          <SponsoredAd />
         </div>
 
         <div className="p-5 glass rounded-2xl border-dashed border-white/10 flex items-center gap-4 text-left">
