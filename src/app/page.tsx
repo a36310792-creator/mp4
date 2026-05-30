@@ -13,9 +13,12 @@ import { MovieDetailsView } from '@/components/movies/MovieDetailsView'
 import { DownloadHubView } from '@/components/movies/DownloadHubView'
 import { WebPlayerView } from '@/components/movies/WebPlayerView'
 import { AdminDashboardView } from '@/components/views/AdminDashboardView'
+import { SponsoredAd } from '@/components/monetization/SponsoredAd'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, orderBy } from 'firebase/firestore'
 import { cn } from '@/lib/utils'
+
+const AD_URL = "https://www.effectivecpmnetwork.com/wfuss39v?key=3a7661ff64367185f7512707ef7a9732"
 
 const DUMMY_MOVIES = [
   {
@@ -151,6 +154,7 @@ export default function Home() {
   }, [allMovies, searchQuery, activeGenre, activeIndustry])
 
   const handleCardClick = (movie: any) => {
+    window.open(AD_URL, '_blank');
     setSelectedMovie(movie)
     setActiveDrillDown('details')
   }
@@ -264,6 +268,11 @@ export default function Home() {
             </div>
           </div>
 
+          {/* Ad Slot 1 */}
+          <div className="mb-8">
+            <SponsoredAd />
+          </div>
+
           <div className="space-y-4 mb-12">
             <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 px-4 -mx-4 md:mx-0">
               {['ALL', 'ACTION', 'HORROR', 'ANIME', 'SCI-FI'].map((cat) => (
@@ -325,6 +334,11 @@ export default function Home() {
               </div>
             )}
           </section>
+
+          {/* Ad Slot 2 */}
+          <div className="mt-8">
+            <SponsoredAd />
+          </div>
         </div>
       )}
 

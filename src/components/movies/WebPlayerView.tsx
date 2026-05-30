@@ -1,19 +1,14 @@
-
 "use client"
 
 import React from 'react'
 import { ArrowLeft, Maximize, Volume2, Settings, Loader2 } from 'lucide-react'
-
-interface WebPlayerViewProps {
-  movie: any
-  onBack: () => void
-}
+import { SponsoredAd } from '@/components/monetization/SponsoredAd'
 
 export function WebPlayerView({ movie, onBack }: WebPlayerViewProps) {
   const [isLoading, setIsLoading] = React.useState(true);
 
   return (
-    <div className="fixed inset-0 z-[200] bg-black flex flex-col animate-in fade-in duration-700">
+    <div className="fixed inset-0 z-[200] bg-black flex flex-col animate-in fade-in duration-700 overflow-y-auto">
       <header className="p-6 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent absolute top-0 left-0 right-0 z-10">
         <button 
           onClick={onBack}
@@ -31,8 +26,15 @@ export function WebPlayerView({ movie, onBack }: WebPlayerViewProps) {
         </div>
       </header>
 
-      <div className="flex-1 flex items-center justify-center bg-[#0b0d10]">
-        <div className="relative w-full max-w-5xl aspect-video bg-black rounded-3xl border border-white/5 cyan-box-glow overflow-hidden group">
+      <div className="flex-1 flex flex-col items-center justify-start bg-[#0b0d10] pt-24 pb-32 px-4 gap-8">
+        
+        {/* Page 4 Ad Slot 1 & 2 */}
+        <div className="w-full max-w-5xl space-y-4">
+          <SponsoredAd />
+          <SponsoredAd />
+        </div>
+
+        <div className="relative w-full max-w-5xl aspect-video bg-black rounded-3xl border border-white/5 cyan-box-glow overflow-hidden group shrink-0">
           {isLoading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#0b0d10] z-20">
               <Loader2 className="h-10 w-10 text-primary animate-spin" />
@@ -58,13 +60,25 @@ export function WebPlayerView({ movie, onBack }: WebPlayerViewProps) {
             </div>
           </div>
         </div>
+
+        {/* Page 4 Ad Slot 3, 4 & 5 */}
+        <div className="w-full max-w-5xl space-y-4">
+          <SponsoredAd />
+          <SponsoredAd />
+          <SponsoredAd />
+        </div>
       </div>
 
-      <footer className="p-8 text-center bg-[#0b0d10] border-t border-white/5">
+      <footer className="fixed bottom-0 left-0 right-0 p-8 text-center bg-[#0b0d10] border-t border-white/5 z-10">
         <p className="text-[9px] font-black italic text-muted-foreground uppercase tracking-[0.5em] animate-pulse">
           INITIALIZING SECURE ENCRYPTED STREAM...
         </p>
       </footer>
     </div>
   )
+}
+
+interface WebPlayerViewProps {
+  movie: any
+  onBack: () => void
 }
